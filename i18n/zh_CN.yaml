@@ -36,6 +36,13 @@ right: 向右滚动
 error: 加载失败
 look: 外观
 palette: 配色
+heroColors: 跟随首页主图
+coverColors: 跟随文章头图
+resetPalette: 恢复默认
+autoColors: 自动取色
+customColor: 自定义
+scheme: 配色方案
+fallbackColor: 取色失败，使用鸢尾紫
 toDark: 切换至深色模式
 toLight: 切换至浅色模式
 light: 浅色

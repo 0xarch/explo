@@ -5,21 +5,20 @@ import { setupReader } from './reader.js';
 import { setupNavigation } from './navigation.js';
 import { setupFeed } from './feed.js';
 import { setupPjax } from './pjax.js';
+import { applyPalette, previewHero } from './palette.js';
 
 const html = document.documentElement;
 const reduced = matchMedia('(prefers-reduced-motion:reduce)');
 const navigation = setupNavigation();
 const system = matchMedia('(prefers-color-scheme:dark)');
 const mode = $('#mode');
+const sizes = all('[data-key="size"] button');
 function sync() {
   const night = dark();
   mode.title = night ? t.toLight : t.toDark;
   mode.setAttribute('aria-checked',String(night));
   $('#mode-label').textContent = night ? t.dark : t.light;
-  for (const group of all('[data-key]')) {
-    const selected = html.dataset[group.dataset.key] || '18';
-    for (const button of all('button',group)) button.setAttribute('aria-pressed',String(button.value === selected));
-  }
+  for (const button of sizes) button.setAttribute('aria-pressed',String(button.value === (html.dataset.size || '18')));
 }
 function setPreference(key,value) {
   html.dataset[key] = value;
@@ -37,9 +36,7 @@ if (html.dataset.mode !== 'system' && dark() === system.matches && mode.dataset.
 else sync();
 mode.onclick = () => chooseMode(!dark());
 system.addEventListener('change',() => setPreference('mode','system'));
-for (const button of all('[data-key] button')) {
-  button.onclick = () => setPreference(button.parentElement.dataset.key,button.value);
-}
+for (const button of sizes) button.onclick = () => setPreference('size',button.value);
 const palette = $('[data-open="appearance"]');
 const appearance = $('#appearance');
 function positionAppearance() {
@@ -51,6 +48,7 @@ function positionAppearance() {
   appearance.style.setProperty('--top',Math.max(12,top) + 'px');
 }
 palette.onclick = () => {
+  previewHero();
   appearance.showModal();
   palette.setAttribute('aria-expanded','true');
   positionAppearance();
@@ -88,6 +86,7 @@ function ripple(host) {
   effect.attach(host);
 }
 function mount(signal) {
+  applyPalette();
   navigation.pageChanged();
   all('.pill,.card,.switches button,.types button,.find,.chips a,.chips button').forEach(ripple);
   progress = $('#progress');

@@ -1,6 +1,7 @@
-<% const seo = site.extra.seo, brand = site.title || "Explo", reading = doc || ["post","page","updates"].includes(kind); %>
+<% const seo = site.extra.seo, brand = site.title || "Explo", reading = doc || ["post","page","updates"].includes(kind);
+const colors = require("./lib/colors.cjs")(theme.appearance,page.meta?.appearance); %>
 <!doctype html>
-<html lang="<%= langAttr %>" data-mode="<%= theme.appearance.mode %>" data-palette="<%= theme.appearance.palette %>">
+<html lang="<%= langAttr %>" data-mode="<%= theme.appearance.mode %>" data-color="<%= colors.color %>" data-scheme="<%= colors.scheme %>">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -20,14 +21,16 @@
   <link rel="icon" href="<%= url('/assets/mark.svg') %>">
   <script>
     try {
-      for (const key of ["mode","palette","size"]) {
+      for (const key of ["mode","color","size"]) {
         const value = localStorage.getItem("explo." + key);
+        if (key === "color" && !<%- JSON.stringify(Object.keys(colors.presets)) %>.includes(value)) continue;
         if (value) document.documentElement.dataset[key] = value;
       }
     } catch {}
   </script>
   <link rel="stylesheet" href="<%= url('/assets/explo.css') %>">
-  <style><%- require("./lib/colors.cjs")(theme.appearance.seed) %></style>
+  <style id="site-colors"><%- colors.css %></style>
+  <style id="live-colors"></style>
   <noscript><style>
     .bar,#rail,.filters,#share,#comments,.feed-tools { display:none!important }
     body { padding-left:0!important }
@@ -38,11 +41,11 @@
   <% } %>
   <script type="module" src="<%= url('/assets/explo.js') %>"></script>
 </head>
-<body data-pjax="<%= theme.pjax !== false %>" data-root="<%= url('/') %>" data-strings="<%= JSON.stringify(t) %>">
+<body data-pjax="<%= theme.pjax !== false %>" data-root="<%= url('/') %>" data-hero="<%= url(theme.hero.image || '/assets/inlet.svg') %>" data-strings="<%= JSON.stringify(t) %>">
   <a class="skip pill" href="#main"><%= t.skip %></a>
   <% if (theme.announcement) { %><div class="notice"><%= theme.announcement %></div><% } %>
   <%- partial("navigation", { brand }) %>
-  <main class="wrap" id="main" tabindex="-1" data-kind="<%= doc ? 'doc' : kind %>">
+  <main class="wrap" id="main" tabindex="-1" data-kind="<%= doc ? 'doc' : kind %>" data-color="<%= colors.color %>" data-scheme="<%= colors.scheme %>">
     <% if (reading) { %><div id="progress"></div><% } %>
     <% if (kind === "404") { %>
       <section class="missing"><h1>404</h1><p><%= t.missing %></p><a class="pill" href="<%= url('/') %>"><%- icon("home-outline") %><%= t.home %></a></section>
@@ -63,6 +66,6 @@
   </footer>
   <button id="top" hidden aria-label="<%= t.top %>"><%- icon("keyboard-arrow-up") %></button>
   <div id="toast" role="status"></div>
-  <%- partial("dialogs") %>
+  <%- partial("dialogs", { colors }) %>
 </body>
 </html>

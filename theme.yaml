@@ -22,11 +22,12 @@ asset_build:
   minify: true
   entries:
     /assets/explo.js: src/main.js
+    /assets/explo-colors.js: src/image-colors.js
     /assets/explo.css: src/style.css
 appearance:
   mode: system
-  palette: iris
-  seed: "#625886"
+  color: iris
+  scheme: Explo
 hero:
   title: ""
   description: ""

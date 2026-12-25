@@ -31,8 +31,8 @@ theme:
     pjax: true
     appearance:
       mode: system
-      palette: iris
-      seed: "#625886"
+      color: iris
+      scheme: Explo
     docs:
       path: /docs/
     search:
@@ -116,7 +116,59 @@ Each custom entry accepts `name`, `url` and an optional Material Symbols `icon`.
 
 The moon switches to dark mode and the sun switches to light mode. Matching the system restores automatic mode. A system appearance change also clears the override. Set `appearance.mode` to `system`, `light` or `dark` for the initial visit.
 
-The palette panel opens beside its button in landscape and at the center in portrait. It stores the palette and reading size on this device. Choose `iris`, `ocean`, `forest`, `rose` or `amber` for `appearance.palette`. A six-digit hex `seed` defines `iris`.
+### Choose a color and a scheme
+
+`appearance.color` supplies the source color. `appearance.scheme` turns it into light and dark colors for text, surfaces, buttons and other controls. For example, place this under `theme.explo` in `ngwg.yaml` to follow the artwork across the site.
+
+```yaml
+appearance:
+  color: auto
+  scheme: Explo
+hero:
+  image: /images/inlet.webp
+```
+
+| `color` | Source |
+| --- | --- |
+| `auto` | On a post, sample `cover` or its `image` alias. Use the homepage hero when the cover is absent or unusable. Other pages use the hero |
+| `hero` | Use `hero.image` on every page, including posts with covers. An empty `hero.image` uses the bundled landscape |
+| `"#006c51"` or `"#063"` | A fixed color. Quote the value so YAML preserves `#` |
+| `iris` (default), `ocean`, `forest`, `rose`, `amber` | Presets based on `#625886`, `#005eb9`, `#006c51`, `#ab295c` and `#925000`, respectively |
+
+The browser samples a thumbnail locally. Cross-origin images need CORS permission for pixel access. Images that fail to load or have no suitable color are skipped. Image modes use `iris` while waiting for a sample, when both images fail or when JavaScript is disabled. A source color guides the palette, so the rendered primary color can differ from the source.
+
+| `scheme` | Effect |
+| --- | --- |
+| `Explo` (default) | Preserves the source hue for primary actions, keeps surfaces close to gray and shifts the tertiary hue by 60° |
+| `TonalSpot` | Moderate accents with softly tinted surfaces |
+| `Expressive` | Moves the primary hue away from the source and varies the accent hues |
+| `Vibrant` | High-chroma primary colors |
+| `Rainbow` | Colorful accents on neutral surfaces |
+| `FruitSalad` | Shifts the primary and secondary hues and keeps the source hue for tertiary accents |
+| `Neutral` | Restrained chroma throughout the palette |
+| `Monochrome` | Grayscale colors |
+| `Content` | Keeps the primary container close to the source and uses a neighboring hue for the tertiary color |
+| `Fidelity` | Keeps the primary container close to the source and uses a complementary tertiary color |
+
+The nine Material schemes use Material Color Utilities at standard contrast. Scheme names ignore case, spaces, hyphens and underscores. For example, `tonal-spot` selects `TonalSpot`.
+
+### Page settings and reader choices
+
+Set either field in Markdown front matter. An omitted or invalid field inherits its site setting. This post uses its cover with `Vibrant`.
+
+```markdown
+---
+title: Evening light
+cover: /images/sunset.webp
+appearance:
+  color: auto
+  scheme: Vibrant
+---
+```
+
+The appearance panel opens beside its button in landscape and at the center in portrait. Choose a swatch, the eyedropper for the hero, Auto for cover-first sampling or Custom for a specific color. Expand Color scheme to change the scheme independently. Each manual choice takes priority over the page and site settings and persists on this device. Reset colors clears both choices and restores the current page settings. Reading size and light or dark mode are separate preferences.
+
+### Homepage and navigation
 
 Set `hero.title`, `hero.description` and `hero.image` to override the heading, description and artwork. Keep the subject near the center for responsive cropping. Set `github`, `announcement` and `footer` for repository, notice and footer text. Set `docs.edit` to the source directory's editor URL ending in a slash.
 

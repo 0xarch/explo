@@ -36,6 +36,13 @@ right: Scroll right
 error: Could not load content.
 look: Appearance
 palette: Color palette
+heroColors: Hero image
+coverColors: Article cover
+resetPalette: Reset colors
+autoColors: Auto
+customColor: Custom
+scheme: Color scheme
+fallbackColor: Iris fallback
 toDark: Switch to dark mode
 toLight: Switch to light mode
 light: Light

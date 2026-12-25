@@ -1,11 +1,28 @@
 <% const close = partial("close"); %>
 <dialog id="appearance" aria-labelledby="look">
   <div class="line"><h2 id="look"><%= t.look %></h2><%- close %></div>
-  <div class="swatches" data-key="palette" role="group" aria-label="<%= t.palette %>">
-    <% for (const tone of ["iris","ocean","forest","rose","amber"]) { %>
-      <button value="<%= tone %>" data-palette="<%= tone %>" title="<%= t[tone] %>" aria-label="<%= t[tone] %>"><%- icon("check") %></button>
-    <% } %>
+  <div class="line palette-options">
+    <span id="palette-source"><%= t.palette %></span>
+    <button id="reset-palette" disabled><%- icon('restart-alt') %><%= t.resetPalette %></button>
   </div>
+  <div class="swatches" role="group" aria-label="<%= t.palette %>">
+    <% for (const [name,hex] of Object.entries(colors.presets)) { %>
+      <button value="<%= name %>" style="--sample:<%= hex %>" title="<%= t[name] %>" aria-label="<%= t[name] %>"><%- icon("check") %></button>
+    <% } %>
+    <button value="hero" title="<%= t.heroColors %>" aria-label="<%= t.heroColors %>"><%- icon('colorize') %></button>
+  </div>
+  <div class="color-options">
+    <button id="auto-color" value="auto"><%- icon('auto-awesome-outline') %><%= t.autoColors %></button>
+    <label><input type="color" id="custom-color" aria-label="<%= t.customColor %>"><span><%= t.customColor %></span></label>
+  </div>
+  <details id="schemes">
+    <summary class="line"><%= t.scheme %><span><span id="scheme-name"></span><%- icon('expand-more') %></span></summary>
+    <div role="group" aria-label="<%= t.scheme %>">
+      <% for (const name of colors.names) { %>
+        <button value="<%= name %>"><%- icon('check') %><%= name.replace(/([a-z])([A-Z])/g,'$1 $2') %></button>
+      <% } %>
+    </div>
+  </details>
   <div id="size-label"><%= t.size %></div>
   <div class="switches" role="group" aria-labelledby="size-label" data-key="size">
     <% for (const n of [16,18,20,22]) { %><button value="<%= n %>"><%= n %>px</button><% } %>

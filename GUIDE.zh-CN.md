@@ -31,8 +31,8 @@ theme:
     pjax: true
     appearance:
       mode: system
-      palette: iris
-      seed: "#625886"
+      color: iris
+      scheme: Explo
     docs:
       path: /docs/
     search:
@@ -114,7 +114,59 @@ navigation:
 
 点击月亮切到深色，点击太阳切到浅色。选中与系统一致的配色时恢复自动跟随，系统配色变化也会清除手动覆盖。`appearance.mode` 可设置为 `system`、`light` 或 `dark`，用于首次访问。
 
-调色板横屏时在按钮旁打开，竖屏时居中。配色和正文字号保存在当前设备。`appearance.palette` 支持 `iris`、`ocean`、`forest`、`rose`、`amber`。六位十六进制颜色 `seed` 定义 `iris`。
+### 选择颜色来源和配色方案
+
+`appearance.color` 决定用哪种颜色作为种子，`appearance.scheme` 决定如何生成深浅两套文字、背景、按钮等颜色。在 `ngwg.yaml` 的 `theme.explo` 下使用以下配置，站点就会跟随图片取色。
+
+```yaml
+appearance:
+  color: auto
+  scheme: Explo
+hero:
+  image: /images/inlet.webp
+```
+
+| `color` | 颜色来源 |
+| --- | --- |
+| `auto` | 阅读博文时优先从头图 `cover` 取色，未填写时读取 `image`。头图缺失或无法取色时使用首页主图。其他页面使用首页主图 |
+| `hero` | 全站使用 `hero.image`，跳过博文头图。`hero.image` 留空时使用主题内置的风景插图 |
+| `"#006c51"` 或 `"#063"` | 固定颜色。须加引号，避免 YAML 将 `#` 识别为注释 |
+| `iris`（默认）、`ocean`、`forest`、`rose`、`amber` | 预设种子色依次为 `#625886`、`#005eb9`、`#006c51`、`#ab295c`、`#925000` |
+
+浏览器在本地从缩略图取色。跨域图片需要图片服务器通过 CORS 允许读取像素。图片加载失败或没有合适的彩色像素时，主题会跳过该图。等待取色、所有图片均不可用或关闭 JavaScript 时，图片模式使用 `iris`。种子色用于生成整套配色，界面主色可能与原始色值略有不同。
+
+| `scheme` | 效果 |
+| --- | --- |
+| `Explo`（默认） | 主色沿用种子色相，背景接近中性灰，第三色相偏移 60° |
+| `TonalSpot` | 主色彩度适中，背景带柔和的色调 |
+| `Expressive` | 主色色相偏离种子色，强调色之间的色相变化较大 |
+| `Vibrant` | 高彩度主色 |
+| `Rainbow` | 中性背景搭配多彩的强调色 |
+| `FruitSalad` | 偏移主色和次要色的色相，第三色保留种子色相 |
+| `Neutral` | 整体降低彩度 |
+| `Monochrome` | 灰阶配色 |
+| `Content` | 主色容器接近种子色，第三色选用邻近色 |
+| `Fidelity` | 主色容器接近种子色，第三色选用互补色 |
+
+九种 Material 方案使用 Material Color Utilities 的标准对比度。方案名忽略大小写、空格、连字符和下划线，例如 `tonal-spot` 对应 `TonalSpot`。
+
+### 页面设置与读者偏好
+
+可在 Markdown 页头单独指定 `color` 或 `scheme`。省略或无效的字段继承站点对应的设置。下面这篇文章使用自己的头图和 `Vibrant` 方案。
+
+```markdown
+---
+title: 夕照
+cover: /images/sunset.webp
+appearance:
+  color: auto
+  scheme: Vibrant
+---
+```
+
+外观面板横屏时在按钮旁打开，竖屏时居中。点击色块选择预设色，点击取色器跟随首页主图，选择“自动取色”优先使用文章头图，选择“自定义”指定颜色。展开“配色方案”可以单独切换方案。两项设置各自按读者手动选择、当前页面、站点配置的顺序生效。浏览器在当前设备保存选择。“恢复默认”清除这两项手动选择并恢复当前页面的配色，保留字号与深浅色偏好。
+
+### 首页和导航
 
 `hero.title`、`hero.description` 和 `hero.image` 覆盖标题、简介和插图。宽屏插图按容器裁切，主体宜居中。`github`、`announcement` 和 `footer` 指定仓库、公告与页脚。`docs.edit` 填写指向源目录且以斜杠结尾的编辑地址。
 

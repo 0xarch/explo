@@ -1,6 +1,10 @@
 ---
 title: Designing with shape and color
 description: How a small set of shapes and colors gives Explo its visual identity.
+cover: /assets/art-1.svg
+appearance:
+  color: auto
+  scheme: Vibrant
 categories: Design
 tags: [Material 3, Color]
 ---
@@ -8,7 +12,7 @@ A rounded rectangle can frame an article, signal a selection, or invite a tap. U
 
 ## Begin with the primary action
 
-On the homepage, the guide gets a solid button. The post and update counts sit beside it in outlined buttons. The difference in emphasis helps a first-time reader find the installation instructions.
+The homepage groups the guide link with the post and update counts. A shared shape makes the three actions easy to find. Their icons distinguish reading from browsing.
 
 ## Leave room for illustration
 
@@ -16,4 +20,4 @@ The landscape uses a few flat layers. At a small size, the evening sun and a sma
 
 ## Let readers choose
 
-Try switching the accent to Forest in the appearance panel. The controls change together while each cover keeps its original colors.
+This page uses its cover as the color source and Vibrant as the scheme. Try Rainbow in the appearance panel, then select the eyedropper to sample the homepage landscape. Reset colors returns to the cover. The [appearance guide](/docs/appearance/) shows how to set this up.

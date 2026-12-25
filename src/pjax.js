@@ -3,6 +3,7 @@ import { $, all, root } from './ui.js';
 const pageMeta = 'meta[name]:not([name=viewport]), meta[property], link[rel=canonical], script[type="application/ld+json"]';
 function syncShell(next) {
   document.title = next.title;
+  $('#site-colors').textContent = $('#site-colors',next).textContent;
   for (const node of all(pageMeta,document.head)) node.remove();
   document.head.append(...all(pageMeta,next.head));
   const katex = $('link[data-reader]',next);
