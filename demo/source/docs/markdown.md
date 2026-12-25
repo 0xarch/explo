@@ -1,6 +1,6 @@
 ---
 title: Markdown examples
-group: Reference
+categories: Reference
 order: 4
 tex: true
 ---

@@ -46,14 +46,27 @@ theme:
 
 | 来源 | 用途 |
 | --- | --- |
-| `source/docs/index.md` 和 `source/docs/*.md` | 用 `group` 分章，用数字 `order` 排序。其他位置的文档设置 `layout: doc` |
+| `source/docs/index.md` 和 `source/docs/*.md` | 用 `categories` 分组，用数字 `order` 排序。其他位置的文档设置 `layout: doc` |
 | `source/_posts/2026-06-01-note.md` | 文章支持 `title`、`description`、`date`、`updated`、`author`、`cover`、`tags`、`categories`、`pinned` |
 | `source/blog/index.md` | `layout: blog` 提供全部文章视图。省略该页时，首页文章计数指向归档 |
 | `source/dynamic/index.md` | 设置栏目标题和 `layout: dynamic`，子页面作为动态进入首页 |
 | `source/about/index.md` | 公开的关于页自动加入默认导航 |
 | `source/images/` | 图片可用 `/images/name.webp` 等站内路径 |
 
-博客归档、分类和标签计数、筛选与文章流只收录公开博文。Explo 将 `docs.path` 下的页面和指定 `layout: doc` 的内容视为文档，包含放在 `_posts` 中的文档。文档、动态和普通页面的分类和标签以文字展示，可通过搜索查找。只有收录了当前博文的分类或标签才提供列表链接。Ngwg 和插件按源目录识别 `_posts`，建议将文档放在 `source/docs/` 中，避免进入文章订阅源或生成空的分类与标签文件。
+文档二级菜单按分类分组。使用 `categories: [入门, 参考]` 可让一篇文档出现在多个分类中，单分类也可以用 `category: 入门`。未填写分类时归入“未分类”。同一篇文档在首页、搜索和上一篇／下一篇中只出现一次。文档忽略 `tags`，正文 Chip 和搜索只使用分类元数据。
+
+要给“入门”分类添加概览，可创建 `source/docs/topics/start.md`。每个分类对应一个独立的 Markdown 页面，文件路径决定访问地址。主题在正文下按 `order` 列出该分类的公开文档，概览本身不计入篇数。省略 `category` 可为“未分类”建立概览。
+
+```markdown
+---
+layout: doc-category
+title: 入门指南
+category: 入门
+---
+从安装和配置开始。
+```
+
+有公开概览的分类会在文档侧栏显示“分类概览”，分类 Chip 链接到该页。其余分类使用静态文字。文档分类与同名博客分类独立。博客归档、分类、标签、筛选与文章流只收录公开博文。Ngwg 和插件按源目录识别 `_posts`，建议将文档放在 `source/docs/` 中，避免进入文章订阅源或生成空的分类与标签文件。
 
 例如将一条动态保存到 `source/dynamic/2026-06-16-lake.md`。
 

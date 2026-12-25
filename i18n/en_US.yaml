@@ -15,6 +15,9 @@ archive: Archive
 allArchives: All archives
 tags: Tags
 categories: Categories
+uncategorized: Uncategorized
+categoryOverview: Category overview
+noChapters: No published chapters in this category.
 start: Get started
 read: Read the blog
 latest: Latest posts

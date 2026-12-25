@@ -46,14 +46,27 @@ Run `ngwg install` in the site directory to fetch components. Use `ngwg dev` to 
 
 | Source | Purpose |
 | --- | --- |
-| `source/docs/index.md` and `source/docs/*.md` | Chapters grouped by `group` and sorted by numeric `order`. Use `layout: doc` elsewhere |
+| `source/docs/index.md` and `source/docs/*.md` | Chapters grouped by `categories` and sorted by numeric `order`. Use `layout: doc` elsewhere |
 | `source/_posts/2026-06-01-note.md` | Article with optional `title`, `description`, `date`, `updated`, `author`, `cover`, `tags`, `categories` and `pinned` |
 | `source/blog/index.md` | Use `layout: blog` for a list of all posts. Without it, the post count opens the archive |
 | `source/dynamic/index.md` | Set `layout: dynamic` and a title. Child pages become updates in the home feed |
 | `source/about/index.md` | A public About page joins the default navigation |
 | `source/images/` | Use paths such as `/images/name.webp` for covers and banners |
 
-The blog archive, category and tag counts, filters and feed include public articles only. Explo treats pages under `docs.path` and entries with `layout: doc` as chapters, including entries in `_posts`. Categories and tags on documents, updates and other pages appear as text and remain searchable. A chip links to a blog listing only when the listing contains that article. Ngwg and its plugins classify `_posts` by source directory. Keep documents in `source/docs/` to exclude them from generated post feeds and avoid empty taxonomy files.
+The Docs menu groups chapters by category. Use `categories: [Getting started, Reference]` to list a chapter in both sections, or `category: Reference` for a single category. Chapters without a category appear under Uncategorized. Each chapter has one position on the homepage, in search and in the previous/next sequence. The reader and search catalog ignore document `tags` and use categories for topic metadata.
+
+To give a category its own overview, create one Markdown page per category. For example, save the following as `source/docs/topics/start.md`. The path sets the address. The template lists public chapters in `order` below the introduction and excludes the overview from chapter counts. Omit `category` for an Uncategorized overview.
+
+```markdown
+---
+layout: doc-category
+title: Getting started guide
+category: Getting started
+---
+Start with installation and configuration.
+```
+
+A public overview adds a Category overview link to the Docs menu and makes the corresponding chip clickable. Other chips remain plain text. Blog categories with the same names stay separate. Blog archives, categories, tags, filters and the feed include only public articles. Ngwg and its plugins classify `_posts` by source directory. Keep documents in `source/docs/` to exclude them from generated post feeds and avoid empty taxonomy files.
 
 For example, save this update as `source/dynamic/2026-06-16-lake.md`.
 

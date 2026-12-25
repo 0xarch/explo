@@ -16,7 +16,14 @@ function syncShell(next) {
   // Update the open groups without replacing the panel scroll hosts or drawer buttons.
   for (const panel of all('#rail .panel')) {
     const items = next.getElementById(panel.id);
-    if (items) panel.replaceChildren($('.line',panel),...all(':scope > :not(.line)',items));
+    if (!items) continue;
+    // A chapter may belong to several groups. Stay in the one the reader opened.
+    const category = $('details[open][data-doc-category]',panel)?.dataset.docCategory;
+    if (category) {
+      const group = all('details[data-doc-category]',items).find(el => el.dataset.docCategory === category);
+      if (group?.querySelector('[aria-current]')) group.open = true;
+    }
+    panel.replaceChildren($('.line',panel),...all(':scope > :not(.line)',items));
   }
 }
 

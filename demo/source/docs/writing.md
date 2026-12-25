@@ -1,19 +1,29 @@
 ---
 title: Writing content
-group: Essentials
+categories: [Essentials, Reference]
 order: 2
 ---
 A site can contain chapters, articles and short updates. Give each page a title. Use level-two and level-three headings for sections that readers can link to directly.
 
 ## Organize chapters
 
-Save chapters under `source/docs/`. Give related chapters the same `group` and assign each a numeric `order`. Lower numbers come first.
+Save chapters under `source/docs/`. List one or more `categories` and assign each chapter a numeric `order`. A chapter appears in each selected section, with one position in the reading sequence. Chapters without a category appear under Uncategorized. Documentation ignores `tags`.
 
 ```yaml
 ---
 title: Choosing a trail
-group: Planning
+categories: [Planning, Reference]
 order: 2
+---
+```
+
+To link a category chip to a collection, create a Markdown page such as `source/docs/topics/planning.md`. Its introduction is followed by the public chapters in that category. The chip stays plain text when no matching page exists.
+
+```yaml
+---
+layout: doc-category
+title: Plan a walk
+category: Planning
 ---
 ```
 

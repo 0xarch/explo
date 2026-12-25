@@ -1,6 +1,6 @@
 ---
 title: Appearance
-group: Customization
+categories: Customization
 order: 3
 ---
 Open the palette near the foot of the navigation rail to choose a color or reading size. On a phone, open the menu first. The panel appears beside the button in landscape and in the center of the screen in portrait.

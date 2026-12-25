@@ -1,6 +1,6 @@
 ---
 title: Getting started
-group: Essentials
+categories: Essentials
 order: 1
 ---
 

@@ -11,16 +11,16 @@ const html = (page.html || "").replace(/^\s*<h1[^>]*>(.*?)<\/h1>/i, (all,text) =
   <details class="toc" hidden open><summary><%= t.toc %><%- icon("keyboard-arrow-down") %></summary><nav aria-label="<%= t.toc %>"></nav></details>
   <article>
     <div class="line trail">
-      <% if (timeline && page.url.startsWith(timeline.url) && page.url !== timeline.url) { %>
+      <% if (!doc && timeline && page.url.startsWith(timeline.url) && page.url !== timeline.url) { %>
         <a href="<%= url(timeline.url) %>"><%= title(timeline) %></a>
       <% } else if (doc || post) { %>
         <a href="<%= url(doc ? chapters[0]?.url : blog?.url || '/archives/') %>"><%= doc ? t.docs : t.blog %></a>
-        <% if (doc && page.meta.group) { %><%- icon("keyboard-arrow-right") %><%= page.meta.group %><% } %>
+        <% if (doc && !docItems) { %><%- icon("keyboard-arrow-right") %><%= taxonomy(page,"categories").join(langAttr.startsWith('zh') ? '、' : ', ') %><% } %>
       <% } %>
       <button id="share" title="<%= t.share %>" aria-label="<%= t.share %>"><%- icon("link") %></button>
     </div>
     <h1><%= heading %></h1>
-    <% if (timeline && page.url.startsWith(timeline.url) && page.url !== timeline.url) { %>
+    <% if (!doc && timeline && page.url.startsWith(timeline.url) && page.url !== timeline.url) { %>
       <div class="meta"><span><%= date(page.meta.date) %></span>
         <% if (page.meta.location) { %><span><%- icon('location-on-outline') %><%= page.meta.location %></span><% } %>
       </div>
@@ -39,17 +39,23 @@ const html = (page.html || "").replace(/^\s*<h1[^>]*>(.*?)<\/h1>/i, (all,text) =
     <% if (kind === "dynamic") { for (const p of updates) { %>
       <a class="entry" href="<%= url(p.url) %>"><time><%= date(p.meta.date) %></time><strong><%= title(p) %></strong><%- icon("arrow-forward") %></a>
     <% }} %>
-    <div class="chips">
-      <% for (const field of ["categories","tags"]) { for (const name of taxonomy(page,field)) {
+    <% if (docItems) { %>
+      <% if (!docItems.length) { %><p><%= t.noChapters %></p><% } %>
+      <% for (const p of docItems) { %>
+        <a class="entry" href="<%= url(p.url) %>"><strong><%= title(p) %></strong><%- icon("arrow-forward") %></a>
+      <% } %>
+    <% } else { %><div class="chips">
+      <% for (const field of doc ? ["categories"] : ["categories","tags"]) { for (const name of taxonomy(page,field)) {
         const term = post && terms[field].find(item => item.name === name && item.articles.some(p => p.path === page.url));
+        const target = doc ? categoryPages.get(name)?.url : term?.path;
         const symbol = icon(field === 'tags' ? 'sell-outline' : 'folder-outline');
-        if (term) { %>
-          <a href="<%= url(term.path) %>"><%- symbol %><span><%= name %></span></a>
+        if (target) { %>
+          <a href="<%= url(target) %>"><%- symbol %><span><%= name %></span></a>
         <% } else { %>
           <span><%- symbol %><span><%= name %></span></span>
         <% } %>
       <% }} %>
-    </div>
+    </div><% } %>
     <div class="line info">
       <% if (page.meta.updated) { %><span><%= t.updated %> <%= date(page.meta.updated) %></span><% } %>
       <% if (post && licenseName) { if (license.url) { %>

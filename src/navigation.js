@@ -33,7 +33,7 @@ export function setupNavigation() {
     if (!active) old?.focus({ preventScroll:true });
     else {
       const target = panel(active);
-      const first = compact.matches ? $('.return',target) : $('[aria-current]',target) || $('summary,a',target);
+      const first = compact.matches ? $('.return',target) : $('details[open] [aria-current],:scope > [aria-current],.term > [aria-current]',target) || $('summary,a',target);
       if (compact.matches) target.scrollTop = 0;
       first?.focus({ preventScroll:compact.matches });
     }
@@ -57,6 +57,7 @@ export function setupNavigation() {
     archiveAnchor();
     for (const current of all('.panel [aria-current]',rail)) {
       const group = current.closest('details');
+      if (group?.hasAttribute('data-doc-category') && !group.open) continue;
       if (group) group.open = true;
       const parent = current.closest('.panel');
       if (current.offsetTop < parent.scrollTop || current.offsetTop > parent.scrollTop + parent.clientHeight - 60) {
