@@ -103,6 +103,23 @@ navigation:
 
 `hero.title`、`hero.description` 和 `hero.image` 覆盖标题、简介和插图。宽屏插图按容器裁切，主体宜居中。`github`、`announcement` 和 `footer` 指定仓库、公告与页脚。`docs.edit` 填写指向源目录且以斜杠结尾的编辑地址。
 
+在 `theme.explo` 下配置首页主按钮。下例将按钮指向归档，纯博客站点也可以使用。
+
+```yaml
+hero:
+  action:
+    enabled: true
+    icon: calendar-month-outline
+    text: 浏览归档
+    url: /archives/
+    color: secondary-container
+```
+
+- `enabled: false` 隐藏该按钮，保留文章和动态计数。
+- `url` 接受站内路径、HTTP 或 HTTPS 地址以及 `"#feed"` 等页面锚点。留空时指向首篇公开文档。未指定地址且没有文档时，按钮隐藏。
+- `text` 留空时使用当前语言的“开始阅读”。`icon` 使用 Material Symbols 名称，默认为 `auto-stories-outline`，填 `""` 可隐藏图标。
+- `color` 默认为 `outline`（描边）。填充配色可选 `surface`、`primary`、`secondary`、`tertiary`、`primary-container`、`secondary-container` 或 `tertiary-container`。背景与文字颜色随调色板和亮暗模式一起切换。
+
 `pjax` 默认开启。站内 HTML 导航替换主内容并保留侧栏和外观。支持 View Transitions 的浏览器使用原生过渡，其他浏览器使用 CSS 入场动画。系统开启减少动态效果时跳过动画。外链、下载、页内锚点和带 `data-no-pjax` 的链接由浏览器处理。含可执行正文脚本的页面整页加载。需要逐页执行全局脚本时设置 `pjax: false`。
 
 ## 搜索与发布

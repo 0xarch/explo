@@ -8,12 +8,21 @@
 @media (prefers-color-scheme:dark) {
   [data-mode=system] .inlet { filter:brightness(.78) }
 }
-.actions { gap:10px; margin-top:32px; flex-wrap:wrap }
+.actions { gap:10px; margin-top:32px; flex-wrap:wrap; max-width:100% }
 .pill { gap:9px; padding:0 22px; min-height:50px; width:fit-content; border-radius:50px; font-weight:570; background:var(--primary); color:var(--on-primary) }
 .pill:hover { border-radius:16px; background:color-mix(in srgb,var(--primary) 88%,var(--ink)) }
 .tonal { color:var(--ink); background:none; border:1px solid var(--line) }
 .tonal:hover { background:var(--surface) }
 .pill .icon { width:20px }
+.hero-action { max-width:100%; text-align:center; padding-block:8px; background:var(--fill,transparent); color:var(--label,var(--ink)); border:1px solid var(--edge,var(--line)) }
+.hero-action:hover { background:color-mix(in srgb,var(--fill,var(--low)) 92%,currentColor) }
+.hero-action[data-color=primary] { --fill:var(--primary); --label:var(--on-primary); --edge:transparent }
+.hero-action[data-color=secondary] { --fill:var(--secondary-fill); --label:var(--on-secondary); --edge:transparent }
+.hero-action[data-color=tertiary] { --fill:var(--tertiary); --label:var(--on-tertiary); --edge:transparent }
+.hero-action[data-color=primary-container] { --fill:var(--primary-container); --label:var(--on-primary-container); --edge:transparent }
+.hero-action[data-color=secondary-container] { --fill:var(--tonal); --label:var(--deep); --edge:transparent }
+.hero-action[data-color=tertiary-container] { --fill:var(--tertiary-container); --label:var(--on-tertiary-container); --edge:transparent }
+.hero-action[data-color=surface] { --fill:var(--surface); --edge:transparent }
 .section-title { margin:clamp(32px,3vw,60px) 6px 18px }
 .section-title a,.info a { color:var(--secondary); font-weight:550; gap:8px; white-space:nowrap; min-height:44px }
 .section-title a:hover { text-decoration:underline }

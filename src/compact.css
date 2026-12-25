@@ -60,7 +60,7 @@
   :root { --pad:12px }
   .intro { padding:24px 18px }
   .pill { padding-inline:11px }
-  .actions .icon { display:none }
+  .actions .tonal .icon { display:none }
   .swatches button { min-width:40px; min-height:40px }
   .filters { gap:6px }
   #order button { padding-inline:4px; font-size:14px }

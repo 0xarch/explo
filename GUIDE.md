@@ -105,6 +105,23 @@ The palette panel opens beside its button in landscape and at the center in port
 
 Set `hero.title`, `hero.description` and `hero.image` to override the heading, description and artwork. Keep the subject near the center for responsive cropping. Set `github`, `announcement` and `footer` for repository, notice and footer text. Set `docs.edit` to the source directory's editor URL ending in a slash.
 
+Configure the homepage action under `theme.explo`. This example opens the archive, including on a site with no documentation.
+
+```yaml
+hero:
+  action:
+    enabled: true
+    icon: calendar-month-outline
+    text: Browse the archive
+    url: /archives/
+    color: secondary-container
+```
+
+- `enabled: false` hides this button and leaves the article and update counts in place.
+- `url` accepts a site path, an HTTP or HTTPS URL, or a fragment such as `"#feed"`. A blank URL selects the first public chapter. With neither a URL nor a chapter, the button is hidden.
+- Empty `text` uses the translated “Get started” label. `icon` defaults to `auto-stories-outline`. Set it to `""` to omit the Material Symbol.
+- `color` defaults to `outline`. Choose `surface`, `primary`, `secondary`, `tertiary`, `primary-container`, `secondary-container` or `tertiary-container` for a filled background. Each uses a matching text color from the active palette in light and dark modes.
+
 `pjax` defaults to `true`. Internal HTML navigation replaces the main region while retaining navigation and appearance. Supported browsers use View Transitions, with a CSS entrance animation elsewhere. Reduced motion disables both. External links, downloads, in-page anchors and links with `data-no-pjax` use native navigation. Pages with executable article scripts load in full. Set `pjax: false` for integrations that need a fresh document on every visit.
 
 ## Search and publishing

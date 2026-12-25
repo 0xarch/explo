@@ -9,11 +9,15 @@ const total = home ? posts.length + updates.length : items.length; %>
     <div class="intro">
       <h1><%= theme.hero.title || site.title %></h1>
       <% if (theme.hero.description || site.description) { %><p><%= theme.hero.description || site.description %></p><% } %>
-      <div class="actions">
-        <% if (chapters.length) { %><a class="pill" href="<%= url(chapters[0].url) %>"><%- icon('auto-stories-outline') %><%= t.start %></a><% } %>
+      <% if (heroAction || posts.length || updates.length) { %><div class="actions">
+        <% if (heroAction) { %>
+          <a class="pill hero-action" data-color="<%= heroAction.color %>" href="<%= heroAction.href %>">
+            <% if (heroAction.icon) { %><%- icon(heroAction.icon) %><% } %><span><%= heroAction.text %></span>
+          </a>
+        <% } %>
         <% if (posts.length) { %><a class="pill tonal" href="<%= url(blogPath) %>"><%- icon('article-outline') %><%= posts.length %> <%= t.posts %></a><% } %>
         <% if (updates.length) { %><a class="pill tonal" href="<%= url(timeline.url) %>"><%- icon('chat-bubble-outline') %><%= updates.length %> <%= t.updates %></a><% } %>
-      </div>
+      </div><% } %>
     </div>
     <img alt="" class="landscape <%= theme.hero.image ? '' : 'inlet' %>" src="<%= url(theme.hero.image || '/assets/inlet.svg') %>">
   </section>

@@ -31,6 +31,12 @@ hero:
   title: ""
   description: ""
   image: ""
+  action:
+    enabled: true
+    icon: auto-stories-outline
+    text: ""
+    url: ""
+    color: outline
 docs:
   path: /docs/
   edit: ""

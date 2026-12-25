@@ -16,7 +16,19 @@ appearance:
 hero:
   title: Trail notes
   description: A guide to the hills around town
+  action:
+    enabled: true
+    icon: map-outline
+    text: Browse trail notes
+    url: /archives/
+    color: tertiary-container
 ```
+
+## Choose the homepage button
+
+Link to any site path, web address or page anchor. A blank `url` opens the first chapter. Sites without chapters can supply a destination directly. Set `enabled: false` to hide the button, `icon: ""` to omit the symbol or `text: ""` for the translated label.
+
+The default `outline` matches the adjacent counters. Choose `surface`, `primary`, `secondary` or `tertiary` for a filled button. For a softer accent, use `primary-container`, `secondary-container` or `tertiary-container`.
 
 ## Choose artwork
 
