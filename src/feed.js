@@ -1,5 +1,54 @@
 import { $, all, t, make, fetchText, loading, retry, root } from './ui.js';
 
+// Ease each wheel notch independently. Overlapping steps add their motion
+// without restarting the previous step or rounding away small deltas.
+function wheelPan(cards, signal) {
+  const reduced = matchMedia('(prefers-reduced-motion:reduce)');
+  const steps = [];
+  let frame, target;
+  function stop() {
+    cancelAnimationFrame(frame);
+    steps.length = 0;
+  }
+  function tick(now) {
+    let x = target;
+    for (let i = steps.length - 1; i >= 0; i--) {
+      const step = steps[i];
+      const t = Math.max(0,(now - step.start) / step.duration);
+      if (t >= 1) steps.splice(i,1);
+      else x -= step.distance * (1 - t) ** 2 * (1 + 2 * t);
+    }
+    cards.scrollLeft = x;
+    if (steps.length) frame = requestAnimationFrame(tick);
+  }
+  cards.addEventListener('wheel',event => {
+    if (event.deltaX || event.shiftKey) stop();
+    if (!cards.classList.contains('horizontal') || !event.cancelable || event.defaultPrevented ||
+        event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.deltaX || !event.deltaY) return;
+    const unit = event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? cards.clientWidth :
+      event.deltaMode === WheelEvent.DOM_DELTA_LINE ? parseFloat(getComputedStyle(cards).lineHeight) : 1;
+    const delta = event.deltaY * unit;
+    if (steps.length && steps[0].distance * delta < 0) stop();
+    const start = steps.length ? target : cards.scrollLeft;
+    const limit = cards.scrollWidth - cards.clientWidth;
+    target = Math.max(0,Math.min(limit,start + delta));
+    // Let the page scroll out of the feed once the last step reaches an edge.
+    if (target === start && Math.abs(cards.scrollLeft - target) < 1) return;
+    event.preventDefault();
+    if (target === start) return;
+    if (reduced.matches) {
+      cards.scrollLeft = target;
+      return;
+    }
+    if (!steps.length) frame = requestAnimationFrame(tick);
+    steps.push({ distance:target - start, start:performance.now(), duration:Math.min(220,90 + Math.abs(delta)) });
+  },{ passive:false,signal });
+  cards.addEventListener('pointerdown',stop,{ signal });
+  reduced.addEventListener('change',stop,{ signal });
+  signal.addEventListener('abort',stop,{ once:true });
+  return stop;
+}
+
 export function setupFeed(signal, hydrate) {
   const cards = $('#feed');
   const list = all('.card',cards);
@@ -9,6 +58,7 @@ export function setupFeed(signal, hydrate) {
   const types = all('#type button');
   const orders = all('#order button');
   const pan = $('.pan');
+  const stopWheel = pan && wheelPan(cards,signal);
   const end = make('div');
   end.className = 'load-status';
   cards.append(end);
@@ -18,10 +68,12 @@ export function setupFeed(signal, hydrate) {
   let rows = !!saved?.rows;
   let next = cards.dataset.next;
   let batch = Number(cards.dataset.batch);
-  let visible = [], pending, failed = false, frame, scrollFrame;
+  let visible = [], pending, failed = false, frame, saveTimer;
   let category = categories.find(button => button.value === saved?.category)?.value || '';
   let order = saved?.order || 'desc';
   function remember() {
+    clearTimeout(saveTimer);
+    saveTimer = null;
     if (signal.aborted) return;
     const feed = { type, category, order, rows, batch, x:cards.scrollLeft };
     history.replaceState({ ...history.state, feed },'');
@@ -36,6 +88,7 @@ export function setupFeed(signal, hydrate) {
   }
   function measure() {
     const horizontal = !!pan && !rows && landscape.matches;
+    if (!horizontal) stopWheel?.();
     cards.classList.toggle('horizontal',horizontal);
     cards.classList.toggle('measured',!horizontal && !rows);
     if (horizontal) cards.tabIndex = 0;
@@ -73,20 +126,13 @@ export function setupFeed(signal, hydrate) {
   list.forEach(card => sizes.observe(card));
   window.addEventListener('resize',schedule,{ signal });
   if (pan) {
-    const move = direction => cards.scrollBy({ left:direction * cards.clientWidth * .8,
-      behavior:matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth' });
+    function move(direction) {
+      stopWheel();
+      cards.scrollBy({ left:direction * cards.clientWidth * .8,
+        behavior:matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth' });
+    }
     pan.firstElementChild.onclick = () => move(-1);
     pan.lastElementChild.onclick = () => move(1);
-    cards.addEventListener('wheel',event => {
-      // Leave zoom, horizontal gestures and scrolling past either edge to the browser.
-      if (!cards.classList.contains('horizontal') || !event.cancelable || event.defaultPrevented ||
-          event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.deltaX || !event.deltaY) return;
-      const unit = event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? cards.clientWidth :
-        event.deltaMode === WheelEvent.DOM_DELTA_LINE ? parseFloat(getComputedStyle(cards).lineHeight) : 1;
-      const before = cards.scrollLeft;
-      cards.scrollLeft += event.deltaY * unit;
-      if (cards.scrollLeft !== before) event.preventDefault();
-    },{ passive:false,signal });
     cards.addEventListener('keydown',event => {
       if (!cards.classList.contains('horizontal') || !['ArrowRight','ArrowLeft'].includes(event.key)) return;
       event.preventDefault();
@@ -94,9 +140,13 @@ export function setupFeed(signal, hydrate) {
     },{ signal });
     cards.addEventListener('scroll',() => {
       controls();
-      cancelAnimationFrame(scrollFrame);
-      scrollFrame = requestAnimationFrame(remember);
+      // Avoid writing browser history on every frame of a wheel gesture.
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(remember,100);
     },{ passive:true,signal });
+    document.addEventListener('click',event => {
+      if (saveTimer && event.target.closest('a[href]')) remember();
+    },{ capture:true,signal });
   }
 
   function render(reorder = false) {
@@ -168,9 +218,10 @@ export function setupFeed(signal, hydrate) {
     edge?.disconnect();
     sizes.disconnect();
     cancelAnimationFrame(frame);
-    cancelAnimationFrame(scrollFrame);
+    clearTimeout(saveTimer);
   });
   function update(reorder = false) {
+    stopWheel?.();
     cards.scrollLeft = 0;
     render(reorder);
     if (filtered()) load();
