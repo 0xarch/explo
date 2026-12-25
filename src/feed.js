@@ -77,6 +77,16 @@ export function setupFeed(signal, hydrate) {
       behavior:matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth' });
     pan.firstElementChild.onclick = () => move(-1);
     pan.lastElementChild.onclick = () => move(1);
+    cards.addEventListener('wheel',event => {
+      // Leave zoom, horizontal gestures and scrolling past either edge to the browser.
+      if (!cards.classList.contains('horizontal') || !event.cancelable || event.defaultPrevented ||
+          event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.deltaX || !event.deltaY) return;
+      const unit = event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? cards.clientWidth :
+        event.deltaMode === WheelEvent.DOM_DELTA_LINE ? parseFloat(getComputedStyle(cards).lineHeight) : 1;
+      const before = cards.scrollLeft;
+      cards.scrollLeft += event.deltaY * unit;
+      if (cards.scrollLeft !== before) event.preventDefault();
+    },{ passive:false,signal });
     cards.addEventListener('keydown',event => {
       if (!cards.classList.contains('horizontal') || !['ArrowRight','ArrowLeft'].includes(event.key)) return;
       event.preventDefault();

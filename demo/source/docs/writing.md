@@ -35,7 +35,7 @@ Create `source/dynamic/index.md` with a title and `layout: dynamic`. Save each n
 
 ## Browse the feed
 
-Scroll sideways in landscape or down in portrait to load more. Choose Newest first or Oldest first to sort the full feed. The arrow controls move the landscape feed. List view follows the page vertically in either orientation. Open an article and use Back to return to the same position.
+In landscape, scroll sideways or turn the mouse wheel over the cards. At either end the wheel scrolls the page. In portrait, scroll down to load more. Choose Newest first or Oldest first to sort the full feed. The arrow controls move the landscape feed. List view follows the page vertically in either orientation. Open an article and use Back to return to the same position.
 
 ## Choose destinations
 
