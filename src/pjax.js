@@ -82,6 +82,9 @@ export function setupPjax(mount,closeMenu,reduced) {
       target.hash = url.hash;
       const next = new DOMParser().parseFromString(await response.text(),'text/html');
       const main = $('#main[data-kind]',next);
+      // DOMParser expands noscript markup into nodes, duplicating the IDs of
+      // headings and footnotes that the reader loads from later segments.
+      if (main) for (const node of all('noscript',main)) node.remove();
       if (!main || next.body.dataset.root !== root || next.body.dataset.pjax !== 'true' ||
           next.documentElement.lang !== document.documentElement.lang || $('script:not([type="application/json"])',main)) throw Error('Full load required');
       const swap = () => {

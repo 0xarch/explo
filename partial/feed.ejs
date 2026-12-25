@@ -32,7 +32,7 @@ const total = home ? posts.length + updates.length : items.length; %>
     <% } %>
     <% if (posts.length) { %><a href="<%= url('/archives/') %>"><%= t.archive %><%- icon('arrow-forward') %></a><% } %>
   </div>
-  <% if (kind === 'blog') { %><div class="prose"><%- content(page.html) %></div><% } %>
+  <% if (kind === 'blog') { %><div class="prose"><%- page.html %></div><% } %>
   <% if (total > 1) { %>
     <div class="filters">
       <% if (mixed) { %><div class="types" id="type" role="group" aria-label="<%= t.feed %>">

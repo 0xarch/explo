@@ -1,5 +1,4 @@
 import "@m3e/web/tabs";
-import { withBase } from "../lib/srcset.js";
 import { $, all, make, root, t, copy, dark, fetchText, notify, loading, retry } from "./ui.js";
 
 function responsivePanel(selector, width, signal) {
@@ -148,9 +147,10 @@ function outline(container, signal) {
 }
 
 async function segments(container, signal) {
-  const marker = $(".post-seg-end[data-segments]", container);
+  const marker = $("[data-explo-segments]",container);
   if (!marker) return;
-  const paths = marker.dataset.segments.split(" ").filter(path => /^seg\/\d+\.html$/.test(path));
+  const paths = JSON.parse(marker.dataset.exploSegments).map(path => new URL(path,location.href));
+  if (paths.some(url => url.origin !== location.origin || !url.pathname.startsWith(root))) return;
   // Fetch a bounded group at a time, preserving document order on insertion.
   while (paths.length) {
     try {
@@ -160,17 +160,6 @@ async function segments(container, signal) {
       const fragment = make("template");
       fragment.innerHTML = html.join("");
       for (const next of all(".post-seg-end", fragment.content)) next.remove();
-      if (root !== "/") {
-        for (const node of all("[srcset]",fragment.content)) {
-          node.setAttribute("srcset",withBase(node.getAttribute("srcset"),root));
-        }
-        for (const attr of ["src","href","poster"]) {
-          for (const node of all("[" + attr + "]", fragment.content)) {
-            const value = node.getAttribute(attr);
-            if (/^\/(?!\/)/.test(value)) node.setAttribute(attr, root + value.slice(1));
-          }
-        }
-      }
       marker.before(fragment.content);
       paths.splice(0, batch.length);
     } catch {

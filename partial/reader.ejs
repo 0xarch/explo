@@ -6,7 +6,9 @@ const neighbors = index < 0 ? [] : [sequence[index-1],sequence[index+1]];
 const comments = theme.comments;
 const license = page.meta.license ?? theme.license;
 const licenseName = typeof license === "string" ? license : license?.name;
-const html = (page.html || "").replace(/^\s*<h1[^>]*>(.*?)<\/h1>/i, (all,text) => text.replace(/<[^>]*>/g,"") === heading ? "" : all); %>
+const segments = h.filesSegments(page.url).map(url);
+const first = segments.length ? page.html.replace(/<div class="post-seg-end"[^>]*><\/div>$/,"") : page.html || "";
+const html = first.replace(/^\s*<h1[^>]*>(.*?)<\/h1>/i, (all,text) => text.replace(/<[^>]*>/g,"") === heading ? "" : all); %>
 <template id="copy-icon"><%- icon("content-copy") %></template>
 <article>
 <% if (cover) { %>
@@ -44,13 +46,12 @@ const html = (page.html || "").replace(/^\s*<h1[^>]*>(.*?)<\/h1>/i, (all,text) =
         <span><%- icon("schedule") %><%= h.readingTime(page) %> <%= t.minutes %></span>
       </div>
     <% } %>
-    <div class="prose"><%- content(html) %></div>
-    <% if (page.html?.includes("data-segments=")) {
-      const full = [...site.posts, ...site.hiddenPosts].find(p => p.url === page.url)?.html;
-      const offset = page.html.indexOf('<div class="post-seg-end"');
-      if (full && offset > 0) { %>
-        <noscript><div class="prose"><%- content(full.slice(offset)) %></div></noscript>
-    <% }} %>
+    <div class="prose"><%- html %><% if (segments.length) { %>
+      <div data-explo-segments="<%= JSON.stringify(segments) %>"></div>
+    <% } %></div>
+    <% if (segments.length) { %>
+      <noscript><div class="prose"><%- page.fullHtml.slice(first.length) %></div></noscript>
+    <% } %>
     <% if (kind === "updates") { for (const p of updates) { %>
       <a class="entry" href="<%= url(p.url) %>"><time><%= date(p.meta.date) %></time><strong><%= title(p) %></strong><%- icon("arrow-forward") %></a>
     <% }} %>

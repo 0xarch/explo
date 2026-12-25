@@ -26,34 +26,44 @@ async function settings(ctx) {
   return { theme:config, path:config.docs.path, size, t };
 }
 
-function separateDocuments(site,path) {
-  // Keep the array identity passed to subsequent helpers. Never change the
-  // source kind or layout cached by Core across incremental rebuilds.
-  const documents = new Set(site.posts.filter(p => content.isDoc(p,path)));
-  const asPage = p => {
-    const { tags, _prev, _next, ...meta } = p.meta;
-    return { ...p, kind:"page", meta };
-  };
-  site.pages = site.pages.map(p => content.isDoc(p,path) ? asPage(p) : p);
-  site.hiddenPosts = site.hiddenPosts.filter(p => {
-    if (!content.isDoc(p,path)) return true;
-    site.pages.push(asPage(p));
-    return false;
-  });
-  if (!documents.size) return;
-  for (const p of documents) site.pages.push(asPage(p));
-  const articles = group => group.filter(p => !documents.has(p));
-  const posts = articles(site.posts);
+function prepareContent(h,site,path) {
+  // Rewrite only build-local copies. Core reuses parsed sources on reload,
+  // and Ngwg-files replaces html with the first segment during deployment.
+  function prepare(p) {
+    const html = urls.content(h,site.baseurl,p.html);
+    const page = { ...p, meta:{ ...p.meta }, html, fullHtml:html };
+    if (content.isDoc(p,path)) {
+      page.kind = "page";
+      delete page.meta.tags;
+      delete page.meta._prev;
+      delete page.meta._next;
+    }
+    if (page.kind === "page" && !page.meta.no_segment && [undefined,"page","doc"].includes(page.meta.layout)) {
+      h.filesRequestSegments(page.url);
+    }
+    return page;
+  }
+  site.pages = site.pages.map(prepare);
+  const articles = new Map();
+  for (const source of [...site.posts,...site.hiddenPosts]) {
+    const page = prepare(source);
+    if (page.kind === "page") site.pages.push(page);
+    else articles.set(source,page);
+  }
+  const group = entries => entries.map(p => articles.get(p)).filter(Boolean);
+  site.hiddenPosts = group(site.hiddenPosts);
+  // Core passes the same posts array to subsequent buildData hooks.
+  const posts = group(site.posts);
   site.posts.length = 0;
   for (const [i,p] of posts.entries()) {
     p.meta._prev = posts[i-1] ?? null;
     p.meta._next = posts[i+1] ?? null;
     site.posts.push(p);
   }
-  site.archives = site.archives.map(year => ({ ...year, posts:articles(year.posts) })).filter(year => year.posts.length);
+  site.archives = site.archives.map(year => ({ ...year, posts:group(year.posts) })).filter(year => year.posts.length);
   for (const index of [site.tags,site.categories]) {
-    for (const [name,group] of Object.entries(index)) {
-      index[name] = articles(group);
+    for (const [name,entries] of Object.entries(index)) {
+      index[name] = group(entries);
       if (!index[name].length) delete index[name];
     }
   }
@@ -95,7 +105,7 @@ const helper = {
   name:"explo-content", version:"0.1.0", helpers:{},
   async buildData(ctx,site) {
     const { theme, path, size, t } = await settings(ctx);
-    separateDocuments(site,path);
+    prepareContent(ctx.helpers,site,path);
     const data = content.collections(site.pages,path,t.uncategorized);
     const claimed = new Set([...site.pages,...site.posts,...site.hiddenPosts].map(p => p.url.replace(/\/*$/,"/")));
     overviews(ctx,site,data,path,claimed);
