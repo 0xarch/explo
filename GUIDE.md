@@ -53,6 +53,8 @@ Run `ngwg install` in the site directory to fetch components. Use `ngwg dev` to 
 | `source/about/index.md` | A public About page joins the default navigation |
 | `source/images/` | Use paths such as `/images/name.webp` for covers and banners |
 
+The blog archive, category and tag counts, filters and feed include public articles only. Explo treats pages under `docs.path` and entries with `layout: doc` as chapters, including entries in `_posts`. Categories and tags on documents, updates and other pages appear as text and remain searchable. A chip links to a blog listing only when the listing contains that article. Ngwg and its plugins classify `_posts` by source directory. Keep documents in `source/docs/` to exclude them from generated post feeds and avoid empty taxonomy files.
+
 For example, save this update as `source/dynamic/2026-06-16-lake.md`.
 
 ```markdown

@@ -1,18 +1,18 @@
 <h1 class="display"><%= t.archive %></h1>
 <div class="archive">
   <aside>
-    <% for (const field of ["categories","tags"]) { if (Object.keys(site[field]).length) { %>
+    <% for (const [field,links] of Object.entries(terms)) { if (links.length) { %>
     <h2><%= t[field] %></h2>
     <div class="chips">
-      <% for (const item of h.tagCloud(site[field])) { %>
-        <a href="<%= url('/'+field+'/'+h.slugify(item.name)+'/') %>"><%- icon(field === 'tags' ? 'sell-outline' : 'folder-outline') %><span><%= item.name %></span><small><%= item.count %></small></a>
+      <% for (const item of links) { %>
+        <a href="<%= url(item.path) %>"><%- icon(field === 'tags' ? 'sell-outline' : 'folder-outline') %><span><%= item.name %></span><small><%= item.count %></small></a>
       <% } %>
     </div>
     <% }} %>
   </aside>
   <div>
     <% if (!posts.length) { %><p><%= t.noPosts %></p><% } %>
-    <% for (const year of site.archives) { %>
+    <% for (const year of years) { %>
     <h2 id="<%= year.name %>"><%= year.name %></h2>
     <% for (const p of year.posts) { %>
       <a class="entry" href="<%= url(p.url) %>"><time><%= date(p.meta.date) %></time><strong><%= title(p) %></strong><%- icon("arrow-outward") %></a>

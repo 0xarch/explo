@@ -90,7 +90,8 @@
 .entry time { font-size:14px; min-width:108px; color:var(--secondary) }
 .entry svg { margin-left:auto }
 .chips { display:flex; flex-wrap:wrap; gap:16px 8px; padding-block:8px }
-.chips :is(a,button) { position:relative; display:inline-flex; align-items:center; gap:8px; max-width:100%; padding:0 12px 0 8px; min-height:32px; border:1px solid var(--line); border-radius:8px; color:var(--ink); font-size:14px; font-weight:560 }
+.chips > :is(a,button,span) { position:relative; display:inline-flex; align-items:center; gap:8px; max-width:100%; padding:0 12px 0 8px; min-height:32px; border:1px solid var(--line); border-radius:8px; color:var(--ink); font-size:14px; font-weight:560 }
+.chips > span { background:var(--low); border-color:transparent }
 .chips :is(a,button)::before { content:''; position:absolute; inset:-8px 0 }
 .chips .icon { width:18px; height:18px; color:var(--secondary) }
 .chips small { padding-inline:6px; min-width:20px; margin-right:-6px; text-align:center; font-size:12px; font-variant-numeric:tabular-nums; line-height:20px; border-radius:10px; background:var(--surface); color:var(--secondary) }

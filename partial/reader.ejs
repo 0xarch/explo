@@ -1,5 +1,7 @@
-<% const post = kind === "post", index = chapters.findIndex(p => p.url === page.url);
-const neighbors = page.meta.disable_adjacent ? [] : doc && index >= 0 ? [chapters[index-1], chapters[index+1]] : [page.meta._prev,page.meta._next];
+<% const post = kind === "post" && !doc;
+const sequence = doc ? chapters : posts;
+const index = page.meta.disable_adjacent ? -1 : sequence.findIndex(p => p.url === page.url);
+const neighbors = index < 0 ? [] : [sequence[index-1],sequence[index+1]];
 const comments = theme.comments;
 const license = page.meta.license ?? theme.license;
 const licenseName = typeof license === "string" ? license : license?.name;
@@ -29,7 +31,7 @@ const html = (page.html || "").replace(/^\s*<h1[^>]*>(.*?)<\/h1>/i, (all,text) =
     <% } %>
     <div class="prose"><%- content(html) %></div>
     <% if (page.html?.includes("data-segments=")) {
-      const full = [...posts, ...site.hiddenPosts].find(p => p.url === page.url)?.html;
+      const full = [...site.posts, ...site.hiddenPosts].find(p => p.url === page.url)?.html;
       const offset = page.html.indexOf('<div class="post-seg-end"');
       if (full && offset > 0) { %>
         <noscript><div class="prose"><%- content(full.slice(offset)) %></div></noscript>
@@ -38,8 +40,14 @@ const html = (page.html || "").replace(/^\s*<h1[^>]*>(.*?)<\/h1>/i, (all,text) =
       <a class="entry" href="<%= url(p.url) %>"><time><%= date(p.meta.date) %></time><strong><%= title(p) %></strong><%- icon("arrow-forward") %></a>
     <% }} %>
     <div class="chips">
-      <% for (const field of ["categories","tags"]) { for (const term of taxonomy(page,field)) { %>
-        <a href="<%= url('/'+field+'/'+h.slugify(term)+'/') %>"><%- icon(field === 'tags' ? 'sell-outline' : 'folder-outline') %><span><%= term %></span></a>
+      <% for (const field of ["categories","tags"]) { for (const name of taxonomy(page,field)) {
+        const term = post && terms[field].find(item => item.name === name && item.articles.some(p => p.path === page.url));
+        const symbol = icon(field === 'tags' ? 'sell-outline' : 'folder-outline');
+        if (term) { %>
+          <a href="<%= url(term.path) %>"><%- symbol %><span><%= name %></span></a>
+        <% } else { %>
+          <span><%- symbol %><span><%= name %></span></span>
+        <% } %>
       <% }} %>
     </div>
     <div class="line info">

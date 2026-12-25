@@ -1,8 +1,8 @@
-<% const home = kind === 'index', pg = page.pagination, first = home && pg.current === 1;
+<% const home = kind === 'index', pg = pagination, first = home && pg.current === 1;
 const blogPath = blog?.url || '/archives/';
 const mixed = home && updates.length && posts.length;
 const choices = [['all',t.everything],['post',t.posts],['note',t.updates]];
-const categories = kind === 'blog' ? Object.keys(site.categories) : [];
+const categories = kind === 'blog' ? terms.categories.map(item => item.name) : [];
 const total = home ? posts.length + updates.length : items.length; %>
 <% if (first) { %>
   <section class="hero">

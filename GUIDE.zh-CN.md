@@ -53,6 +53,8 @@ theme:
 | `source/about/index.md` | 公开的关于页自动加入默认导航 |
 | `source/images/` | 图片可用 `/images/name.webp` 等站内路径 |
 
+博客归档、分类和标签计数、筛选与文章流只收录公开博文。Explo 将 `docs.path` 下的页面和指定 `layout: doc` 的内容视为文档，包含放在 `_posts` 中的文档。文档、动态和普通页面的分类和标签以文字展示，可通过搜索查找。只有收录了当前博文的分类或标签才提供列表链接。Ngwg 和插件按源目录识别 `_posts`，建议将文档放在 `source/docs/` 中，避免进入文章订阅源或生成空的分类与标签文件。
+
 例如将一条动态保存到 `source/dynamic/2026-06-16-lake.md`。
 
 ```markdown
