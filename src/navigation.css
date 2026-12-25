@@ -1,0 +1,117 @@
+.bar,.drawer-head,#mode-label,.return,.destinations nav button>.icon { display:none }
+#rail { position:fixed; z-index:8; inset:0 auto 0 0; width:var(--rail); background:var(--low) }
+.destinations,.tools,.destinations nav,.destinations nav>* { display:flex; flex-direction:column; align-items:center }
+.destinations { height:100%; padding:20px 0 16px; gap:20px; background:var(--low); overflow:auto; scrollbar-width:thin; overscroll-behavior:contain }
+.destinations .find { width:56px; min-height:56px; border-radius:18px; background:var(--tonal); color:var(--deep) }
+.destinations .find:hover { border-radius:28px; background:color-mix(in srgb,var(--ink) 8%,var(--tonal)) }
+.destinations nav { width:100%; gap:8px; flex:none }
+.destinations nav>* { gap:4px; padding:4px; width:100%; text-align:center; font-size:13px; font-weight:550; line-height:1.3; background:transparent; color:var(--secondary); outline-offset:-3px }
+.destination-name { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.destinations nav span:first-child { display:grid; place-items:center; border-radius:24px; width:56px; height:32px; transition:background-color .2s,width var(--spring) }
+.destinations nav :is(a:hover,button:hover,[aria-expanded=true]) span:first-child { background:color-mix(in srgb,var(--ink) 8%,var(--low)) }
+.destinations nav [aria-current] { color:var(--ink); font-weight:680 }
+.destinations nav :is(a,button)[aria-current] span:first-child { background:var(--tonal); color:var(--deep) }
+.tools { margin-top:auto; gap:10px }
+.tools,.destinations .find,.drawer-head { flex:none }
+.tools button { width:48px; height:48px; border:1px solid var(--line); overflow:hidden; background:transparent; transition:none }
+.tools button::before { content:''; position:absolute; inset:0; background:currentColor; opacity:0; transition:opacity .3s cubic-bezier(.2,0,0,1) }
+.tools button:is(:hover,:focus-visible)::before { opacity:.08 }
+.tools button:active { border-radius:100px; transform:none }
+.tool-icon { display:grid; place-items:center; height:48px; width:48px }
+.tool-icon .icon { grid-area:1/1; transition:opacity .2s cubic-bezier(.2,0,0,1) }
+.tool-icon .icon:last-child,.tools button:is(:hover,:focus-visible) .icon:first-child { opacity:0 }
+.tools button:is(:hover,:focus-visible) .icon:last-child { opacity:1 }
+.mode-track { height:48px; transition:transform .3s cubic-bezier(.2,0,0,1) }
+[data-mode=dark] .mode-track { transform:translateY(-100%) }
+@media (prefers-color-scheme:dark) {
+  [data-mode=system] .mode-track { transform:translateY(-100%) }
+}
+.panel-host {
+  position:absolute; inset:0 auto 0 100%; width:var(--panel); background:var(--low); overflow:hidden; z-index:-1;
+  transform:translateX(-100%); visibility:hidden; pointer-events:none;
+  transition:transform .3s cubic-bezier(.2,0,0,1),box-shadow .3s,visibility 0s linear .3s;
+}
+#rail.expanded .panel-host { transform:translateX(0); visibility:visible; pointer-events:auto; transition-delay:0s }
+.panel { position:absolute; inset:0; padding:10px 8px; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; visibility:hidden }
+.panel.shown { visibility:inherit }
+#rail.expanded .panel.shown { animation:section-in .18s ease-out }
+@keyframes section-in { from { opacity:0; transform:translateY(5px) } }
+.panel .line { padding-left:12px; font-size:22px; margin-bottom:12px }
+.panel summary,.panel a { display:flex; align-items:center; gap:10px; min-height:48px; border-radius:28px; padding:10px 18px; font-size:15px; line-height:1.4; font-weight:520 }
+.panel summary { color:var(--secondary) }
+.panel details a { padding-left:30px }
+.panel small { color:var(--secondary); font-variant-numeric:tabular-nums }
+.panel a small { margin-left:auto }
+.panel a:hover:not([aria-current]) { background:var(--surface) }
+.panel .icon { width:20px; height:20px }
+.term { display:grid; grid-template-columns:minmax(0,1fr) 48px }
+.term>div { grid-column:1/-1 }
+.term>div[inert] { height:0; overflow:hidden }
+@supports (interpolate-size:allow-keywords) {
+  .term>div,.panel details::details-content {
+    interpolate-size:allow-keywords; height:auto; overflow:clip;
+    transition:height .3s cubic-bezier(.2,0,0,1),content-visibility .3s allow-discrete;
+  }
+  .panel details:not([open])::details-content { height:0 }
+}
+.term>div a { padding-left:30px; font-size:14px; color:var(--secondary) }
+.term button .icon { transition:transform var(--spring) }
+.term button[aria-expanded=true] .icon { transform:rotate(180deg) }
+.fallback details a { display:block; padding:8px }
+body { transition:padding-left .3s cubic-bezier(.2,0,0,1) }
+body.expanded { padding-left:calc(var(--rail) + var(--panel)) }
+@media (min-width:840px) {
+  .panel-host { border-left:1px solid color-mix(in srgb,var(--line) 48%,transparent) }
+  .panel>.line { display:none }
+  body:not(.expanded) .panel-host { border-radius:0 18px 18px 0 }
+  body:not(.expanded) #rail.expanded .panel-host { box-shadow:2px 2px 12px #0002 }
+  .destinations nav>* { flex:none; padding-block:7px; font-size:12px }
+}
+@media (min-width:840px) and (max-height:770px) {
+  .destinations { gap:10px; padding-block:12px }
+  .destinations nav,.tools { gap:4px }
+  .destinations nav>* { padding-block:4px }
+}
+@media (max-width:839px) {
+  :root { --rail:0px; --bar:64px }
+  .bar { display:flex; align-items:center; gap:8px; padding-inline:8px; height:var(--bar); position:sticky; top:0; z-index:6; background:var(--paper) }
+  .bar a { flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:22px; letter-spacing:-.025em; font-weight:560 }
+  #drawer { margin:0; inset:0 auto 0 0; padding:0; width:min(360px,100% - 48px); max-width:none; height:100dvh; max-height:none; border-radius:0 28px 28px 0; overflow:hidden;
+    transform:translateX(-102%); transition:transform var(--spatial),display .38s allow-discrete,overlay .38s allow-discrete }
+  #drawer[open] { transform:translateX(0); animation:none }
+  #drawer::backdrop { background:#0000; transition:background .3s,display .38s allow-discrete,overlay .38s allow-discrete }
+  #drawer[open]::backdrop { background:#0006 }
+  @starting-style {
+    #drawer[open] { transform:translateX(-102%) }
+    #drawer[open]::backdrop { background:#0000 }
+  }
+  #rail { position:relative; width:100%; height:100%; overflow:clip }
+  body>#rail { display:none }
+  .destinations { padding:12px 12px max(16px,env(safe-area-inset-bottom)); gap:12px; transition:transform var(--spatial),opacity .25s }
+  .expanded .destinations { transform:translateX(-35%); opacity:0 }
+  .destinations .find { display:none }
+  .drawer-head { display:flex; width:100%; padding-left:14px; font-size:21px }
+  .destinations nav { gap:4px }
+  .destinations nav>* { flex-direction:row; justify-content:flex-start; text-align:left; gap:12px; min-height:54px; padding-inline:16px; border-radius:30px; font-size:16px }
+  .destinations nav span:first-child,.destinations nav :is(a,button):is([aria-current],[aria-expanded=true],:hover) span:first-child { width:24px; background:none }
+  .destination-name { white-space:normal }
+  .destinations nav :is([aria-current],a:hover,button:hover) { background:var(--tonal) }
+  .destinations nav button>.icon { display:block; margin-left:auto }
+  .tools { flex-direction:row; flex-wrap:wrap; align-self:flex-start; padding:12px 4px 0; gap:8px }
+  #mode-label { display:block; font-size:14px }
+  .panel-host { z-index:1; inset:0; width:100%; transform:translateX(100%) }
+  .panel { padding:12px }
+  .panel .line { padding-left:0; justify-content:flex-start }
+  .panel [data-close] { margin-left:auto }
+  .return { display:flex }
+}
+@media (prefers-reduced-motion:no-preference) {
+  #main { view-transition-name:content }
+  ::view-transition-old(root),::view-transition-new(root) { animation:none; mix-blend-mode:normal }
+  ::view-transition-old(content) { animation:leave .15s ease-in both }
+  ::view-transition-new(content),.arriving { animation:arrive .32s cubic-bezier(.2,.9,.23,1) both }
+  @keyframes leave { to { opacity:0; transform:translateY(-6px) } }
+  @keyframes arrive { from { opacity:0; transform:translateY(16px) } }
+  body[aria-busy=true]::after { content:''; position:fixed; inset:var(--bar) auto auto 0; height:3px; width:36%; background:var(--primary); z-index:10; animation:travel 1.2s ease infinite .15s both }
+  @keyframes travel { from { transform:translateX(-105%) } to { transform:translateX(300%) } }
+}

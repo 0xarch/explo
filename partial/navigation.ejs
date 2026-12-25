@@ -1,0 +1,66 @@
+<% const searchButton = theme.search.enabled ? partial('search-button') : ''; %>
+<header class="bar">
+  <button id="hamburger" aria-label="<%= t.open %>" aria-controls="drawer" aria-expanded="false"><%- icon('menu') %></button>
+  <a href="<%= url('/') %>"><%= brand %></a>
+  <%- searchButton %>
+</header>
+<dialog id="drawer" aria-label="<%= t.navigation %>"></dialog>
+<div id="rail">
+  <div class="destinations">
+    <div class="drawer-head line"><strong><%= brand %></strong><%- partial('close') %></div>
+    <%- searchButton %>
+    <nav aria-label="<%= t.navigation %>">
+      <% for (const item of nav) { %>
+        <% if (item.groups) { %><button data-panel="<%= item.key %>" aria-controls="panel-<%= item.key %>" aria-expanded="false"
+        <% } else { %><a href="<%= url(item.path) %>"<% } %>
+          <%- item.active ? 'aria-current="page"' : '' %>>
+          <span><%- icon(item.icon) %></span><span class="destination-name"><%= item.name %></span>
+        <% if (item.groups) { %><%- icon('chevron-right') %></button><% } else { %></a><% } %>
+      <% } %>
+    </nav>
+    <div class="tools">
+      <% if (theme.github) { %><%- partial('github') %><% } %>
+      <button data-open="appearance" aria-haspopup="dialog" aria-controls="appearance" aria-expanded="false" aria-label="<%= t.look %>" title="<%= t.look %>">
+        <span class="tool-icon"><%- icon('palette-outline') %><%- icon('palette') %></span>
+      </button>
+      <button id="mode" role="switch" aria-label="<%= t.dark %>" data-default="<%= theme.appearance.mode %>">
+        <span class="mode-track" aria-hidden="true">
+          <% for (const name of ['dark-mode','light-mode']) { %>
+            <span class="tool-icon"><%- icon(name + '-outline') %><%- icon(name) %></span>
+          <% } %>
+        </span>
+      </button>
+      <span id="mode-label"></span>
+    </div>
+  </div>
+  <div class="panel-host">
+  <% for (const item of nav) { if (item.groups) { %>
+    <nav class="panel" aria-label="<%= item.name %>" id="panel-<%= item.key %>" inert>
+      <div class="line"><button class="return" aria-label="<%= t.back %>"><%- icon('arrow-back') %></button>
+        <strong><%= item.name %></strong><%- partial('close') %></div>
+      <% const hasCurrent = item.groups.some(g => g.name && g.links.some(link => link.path === path));
+      for (const group of item.groups) { %>
+        <% if (group.name) { %><details name="<%= item.key %>" data-year="<%= group.year || '' %>" <%- (hasCurrent ? group.links.some(link => link.path === path) : group.open) ? 'open' : '' %>><summary><%= group.name %><% if (group.count) { %><small><%= group.count %></small><% } %><%- icon('expand-more') %></summary><% } %>
+        <% for (const link of group.links) { %>
+          <% if (link.articles) { %><div class="term"><% } %>
+          <a href="<%= url(link.path) %>" <%- path === link.path ? 'aria-current="page"' : '' %>><% if (link.icon) { %><%- icon(link.icon) %><% } %><span><%= link.name %></span><% if (link.count) { %><small><%= link.count %></small><% } %></a>
+          <% if (link.articles) { %>
+            <button aria-label="<%= link.name %> · <%= t.posts %>" aria-controls="<%= link.id %>" aria-expanded="<%= path === link.path %>"><%- icon('expand-more') %></button>
+            <div id="<%= link.id %>" <%- path === link.path ? '' : 'inert' %>>
+              <% for (const article of link.articles) { %><a href="<%= url(article.path) %>"><%= article.name %></a><% } %>
+            </div>
+          </div><% } %>
+        <% } %>
+        <% if (group.name) { %></details><% } %>
+      <% } %>
+    </nav>
+  <% }} %>
+  </div>
+</div>
+<noscript><nav class="fallback">
+  <% for (const item of nav) { %><a href="<%= url(item.path) %>"><%= item.name %></a>
+    <% if (item.groups) { %><details><summary><%= item.name %></summary>
+      <% for (const group of item.groups) { for (const link of group.links) { %><a href="<%= url(link.path) %>"><%= link.name %></a><% }} %>
+    </details><% } %>
+  <% } %>
+</nav></noscript>

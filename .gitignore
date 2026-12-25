@@ -1,0 +1,17 @@
+# Dependencies and generated sites
+node_modules/
+.ngwg/
+/demo/public/
+/dist/
+
+# Local configuration and tooling
+.env
+.env.*
+!.env.example
+.cache/
+*.log
+*.swp
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

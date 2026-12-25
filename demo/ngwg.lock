@@ -1,0 +1,27 @@
+{
+  "lockVersion": 1,
+  "coreVersion": "0.3.0",
+  "plugins": {
+    "files": {
+      "url": "https://github.com/Ngwgers/Ngwg-files.git",
+      "commit": "67944fe614715f1bd42706ae992d70acde9ccfbb",
+      "version": "0.3.0"
+    },
+    "feature": {
+      "url": "https://github.com/Ngwgers/Ngwg-feature.git",
+      "commit": "8711505c93807e968a9f734fcfca1bf529a65c6d",
+      "version": "0.3.0"
+    },
+    "search": {
+      "url": "https://github.com/Ngwgers/Ngwg-ext-search.git",
+      "commit": "dff20c7a5fa49cf22d1098788d731588f46073c8",
+      "version": "0.1.0"
+    },
+    "seo": {
+      "url": "https://github.com/Ngwgers/Ngwg-ext-seo.git",
+      "commit": "fc28490b63a77dc1c2788d5be7e280603b6d1f9e",
+      "version": "0.3.0"
+    }
+  },
+  "themes": {}
+}

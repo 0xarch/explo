@@ -1,0 +1,12 @@
+@import "./base.css";
+@import "./navigation.css";
+@import "./feed.css";
+@import "./reader.css";
+@import "./compact.css";
+
+@font-face {
+  font-family: "Google Sans Flex";
+  font-weight: 100 1000;
+  font-display: swap;
+  src: url("../node_modules/@fontsource-variable/google-sans-flex/files/google-sans-flex-latin-wght-normal.woff2") format("woff2");
+}

@@ -1,0 +1,37 @@
+---
+title: Getting started
+group: Essentials
+order: 1
+---
+
+Explo lets you publish documentation, a blog and short updates from one Ngwg site. This guide is part of the example site. Its Markdown files live in `demo/source/docs/`.
+
+## Preview the example
+
+Install Bun, Git and Fish. The first run downloads Ngwg and its plugins from GitHub and package dependencies from npm.
+
+```sh
+git clone https://github.com/0xarch/explo.git
+cd explo
+bun install --frozen-lockfile
+bun run dev
+```
+
+Visit `http://127.0.0.1:4610/`. Edit a chapter and save it to see the preview update. Press Ctrl+C to stop the server.
+
+## Connect an existing site
+
+Use Ngwg 0.3 with its default files and feature plugins. Set the active theme and its repository in your site's `ngwg.yaml`. Keep the other site settings.
+
+```yaml
+theme:
+  explo: {}
+themes:
+  explo: https://github.com/0xarch/explo.git
+```
+
+Run `ngwg install` in the site directory, then `ngwg dev`. Create `source/docs/index.md` to add a Docs destination. Add dated Markdown files under `source/_posts/` to populate the blog.
+
+## Publish the site
+
+Set `url` to your public origin and `baseurl` to the deployment path. Run `ngwg build` and upload the contents of `public/` to your static host. For this example, edit `demo/ngwg.yaml` and run `bun run build` from the theme directory. The example writes to `demo/public/`.

@@ -1,0 +1,81 @@
+<% const home = kind === 'index', pg = page.pagination, first = home && pg.current === 1;
+const blogPath = blog?.url || '/archives/';
+const mixed = home && updates.length && posts.length;
+const choices = [['all',t.everything],['post',t.posts],['note',t.updates]];
+const categories = kind === 'blog' ? Object.keys(site.categories) : [];
+const total = home ? posts.length + updates.length : items.length; %>
+<% if (first) { %>
+  <section class="hero">
+    <div class="intro">
+      <h1><%= theme.hero.title || site.title %></h1>
+      <% if (theme.hero.description || site.description) { %><p><%= theme.hero.description || site.description %></p><% } %>
+      <div class="actions">
+        <% if (chapters.length) { %><a class="pill" href="<%= url(chapters[0].url) %>"><%- icon('auto-stories-outline') %><%= t.start %></a><% } %>
+        <% if (posts.length) { %><a class="pill tonal" href="<%= url(blogPath) %>"><%- icon('article-outline') %><%= posts.length %> <%= t.posts %></a><% } %>
+        <% if (updates.length) { %><a class="pill tonal" href="<%= url(timeline.url) %>"><%- icon('chat-bubble-outline') %><%= updates.length %> <%= t.updates %></a><% } %>
+      </div>
+    </div>
+    <img alt="" class="landscape <%= theme.hero.image ? '' : 'inlet' %>" src="<%= url(theme.hero.image || '/assets/inlet.svg') %>">
+  </section>
+<% } %>
+<% if (first && !items.length && chapters.length) { %>
+  <h2 class="section-title"><%= t.docs %></h2>
+  <% for (const p of chapters) { %><a class="entry" href="<%= url(p.url) %>"><strong><%= title(p) %></strong><%- icon('arrow-forward') %></a><% } %>
+<% } else { %>
+  <div class="line section-title">
+    <% if (first) { %><h2><%= t.feed %></h2><% } else { %>
+      <h1><%= home ? t.feed : (page.tag ? '#' : '') + heading %></h1>
+    <% } %>
+    <% if (posts.length) { %><a href="<%= url('/archives/') %>"><%= t.archive %><%- icon('arrow-forward') %></a><% } %>
+  </div>
+  <% if (kind === 'blog') { %><div class="prose"><%- content(page.html) %></div><% } %>
+  <% if (total > 1) { %>
+    <div class="filters">
+      <% if (mixed) { %><div class="types" id="type" role="group" aria-label="<%= t.feed %>">
+        <% for (const [value,name] of choices) { %><button value="<%= value %>" aria-pressed="<%= value === 'all' %>"><%- icon('check') %><%= name %></button><% } %>
+      </div><% } %>
+      <% if (categories.length) { %>
+        <div class="chips" id="category" role="group" aria-label="<%= t.categories %>">
+          <% for (const name of categories) { %><button value="<%= name %>" aria-pressed="false"><%- icon('check') %><%= name %></button><% } %>
+        </div>
+      <% } %>
+      <div class="feed-tools">
+        <div class="types" id="order" role="group" aria-label="<%= t.sort %>">
+          <button value="desc" aria-pressed="true"><%- icon('check') %><%= t.newest %></button>
+          <button value="asc" aria-pressed="false"><%- icon('check') %><%= t.oldest %></button>
+        </div>
+        <button id="view" aria-label="<%= t.rows %>" aria-pressed="false"><%- icon('format-list-bulleted') %><%- icon('grid-view-outline') %></button>
+        <% if (home) { %><div class="pan" hidden>
+          <button aria-label="<%= t.left %>" aria-controls="feed"><%- icon('arrow-back') %></button>
+          <button aria-label="<%= t.right %>" aria-controls="feed"><%- icon('arrow-forward') %></button>
+        </div><% } %>
+      </div>
+    </div>
+  <% } %>
+  <div class="cards" id="feed" role="region" aria-label="<%= t.feed %>" data-batch="<%= pg?.current || 1 %>" data-next="<%= pg?.next ? url(pg.next) : '' %>">
+    <% for (const [i,p] of items.entries()) {
+      const note = notes.includes(p), cats = taxonomy(p,'categories');
+      const label = note ? t.updates : cats[0] || taxonomy(p,'tags')[0] || t.posts;
+      const art = p.meta.cover || p.meta.image; %>
+      <a class="card <%= note ? 'note' : 'post' %>" href="<%= url(p.url) %>" data-type="<%= note ? 'note' : 'post' %>" <% if (categories.length) { %>data-categories="<%= JSON.stringify(cats) %>" <% } %>data-date="<%= stamp(p) %>">
+        <% if (art) { %><img alt="" src="<%= url(art) %>" loading="<%= i < 3 ? 'eager' : 'lazy' %>"><% } %>
+        <div class="summary">
+          <div class="meta">
+            <span><%- icon(note ? 'chat-bubble-outline' : 'article-outline') %><%= label %></span>
+            <time><%= date(p.meta.date) %></time>
+            <% if (p.meta.pinned) { %><span title="<%= t.pinned %>" aria-label="<%= t.pinned %>"><%- icon('keep') %></span><% } %>
+          </div>
+          <h3><%= title(p) %></h3>
+          <p><%= p.meta.description || h.excerpt(p, note ? 290 : 160) %></p>
+          <div class="byline">
+            <% if (note && p.meta.location) { %><%- icon('location-on-outline') %><%= p.meta.location %>
+            <% } else if (!note) { %><%= h.readingTime(p) %> <%= t.minutes %><% } %>
+            <%- icon('arrow-outward') %>
+          </div>
+        </div>
+      </a>
+    <% } %>
+  </div>
+  <p id="empty" <%- items.length ? 'hidden' : '' %>><%= items.length ? t.empty : t.noPosts %></p>
+  <% if (pg?.next) { %><noscript><a class="pill tonal" href="<%= url(pg.next) %>"><%= t.loadMore %></a></noscript><% } %>
+<% } %>

@@ -1,0 +1,70 @@
+home: Home
+feed: Latest
+everything: All
+updates: Updates
+posts: Posts
+back: Back
+sort: Sort by date
+topics: Browse topics
+more: More
+docs: Docs
+blog: Blog
+about: About
+page: Page
+archive: Archive
+allArchives: All archives
+tags: Tags
+categories: Categories
+start: Get started
+read: Read the blog
+latest: Latest posts
+all: View all
+open: Open menu
+close: Close
+search: Search
+placeholder: Search this site
+empty: No matches found
+retry: Try again
+loading: Loading…
+loadMore: Load more
+left: Scroll left
+right: Scroll right
+error: Could not load content.
+look: Appearance
+palette: Color palette
+toDark: Switch to dark mode
+toLight: Switch to light mode
+light: Light
+dark: Dark
+iris: Iris
+ocean: Ocean
+forest: Forest
+rose: Rose
+amber: Amber
+size: Reading size
+skip: Skip to content
+toc: On this page
+chapters: Chapters
+previous: Previous
+previousTabs: Show previous tabs
+nextTabs: Show next tabs
+next: Next
+minutes: min read
+updated: Updated
+edit: Edit this page
+copy: Copy code
+share: Copy link
+copied: Copied
+failed: Could not copy
+top: Back to top
+zoom: Enlarge image
+missing: Page not found
+noPosts: No published posts yet.
+pinned: Pinned
+comments: Load comments
+navigation: Main navigation
+filter: All posts
+grid: Grid view
+rows: List view
+newest: Newest first
+oldest: Oldest first

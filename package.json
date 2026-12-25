@@ -1,0 +1,21 @@
+{
+  "name": "ngwg-theme-explo",
+  "version": "0.4.0",
+  "private": true,
+  "description": "A Material Design 3 Expressive theme for Ngwg documentation and blogs",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/0xarch/explo.git"
+  },
+  "scripts": {
+    "demo:install": "bun install --cwd demo --frozen-lockfile",
+    "build": "bun run demo:install && bun demo/build.ts",
+    "dev": "bun run demo:install && bun demo/build.ts --dev"
+  },
+  "dependencies": {
+    "@fontsource-variable/google-sans-flex": "5.3.2",
+    "@iconify-json/material-symbols": "^1.2.0",
+    "@m3e/web": "2.14.1",
+    "@material/material-color-utilities": "0.4.0"
+  }
+}

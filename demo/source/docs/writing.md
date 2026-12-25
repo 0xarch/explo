@@ -1,0 +1,59 @@
+---
+title: Writing content
+group: Essentials
+order: 2
+---
+A site can contain chapters, articles and short updates. Give each page a title. Use level-two and level-three headings for sections that readers can link to directly.
+
+## Organize chapters
+
+Save chapters under `source/docs/`. Give related chapters the same `group` and assign each a numeric `order`. Lower numbers come first.
+
+```yaml
+---
+title: Choosing a trail
+group: Planning
+order: 2
+---
+```
+
+## Publish an article
+
+Save a post as `source/_posts/2026-04-15-first-walk.md`. Ngwg reads the date from the filename and publishes the article at `/posts/first-walk/`.
+
+| Field | Purpose |
+| --- | --- |
+| `description` | Summary in the feed |
+| `cover` | Optional image path or URL |
+| `categories` | Collections in the navigation rail and filters on the blog page |
+| `tags` | Topic links shared by related articles |
+| `pinned` | Places an item at the start of the feed |
+
+## Share an update
+
+Create `source/dynamic/index.md` with a title and `layout: dynamic`. Save each note beside it with `title`, `date` and an optional `location`. The homepage orders updates and articles together. Select Updates to see notes from the whole site.
+
+## Browse the feed
+
+Scroll sideways in landscape or down in portrait to load more. Choose Newest first or Oldest first to sort the full feed. The arrow controls move the landscape feed. List view follows the page vertically in either orientation. Open an article and use Back to return to the same position.
+
+## Choose destinations
+
+The archive groups posts by year. Categories and tags open filtered collections. Use the arrow beside a topic to expand its full list of articles. A public `source/about/index.md` adds an About link. A page with `layout: blog` lists every article. Select a category chip to filter that list and select it again to clear the filter.
+
+To choose the order of the rail and include a custom menu, add this under `theme.explo` in `ngwg.yaml`.
+
+```yaml
+navigation:
+  - home
+  - docs
+  - archive
+  - categories
+  - tags
+  - updates
+  - name: Explore
+    icon: explore-outline
+    children:
+      - { name: About, url: /about/ }
+      - { name: Ngwg, url: https://github.com/Ngwgers }
+```

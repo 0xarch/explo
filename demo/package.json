@@ -1,0 +1,8 @@
+{
+  "name": "explo-demo",
+  "private": true,
+  "dependencies": {
+    "ngwg-cli": "github:Ngwgers/Ngwg-cli#1214e8080880918d571dbdfeff2193a00a1dcfca",
+    "ngwg-core": "github:Ngwgers/Ngwg-core#8a108e8f35d53334bcacaddc7a3f9b72eb215595"
+  }
+}

@@ -1,0 +1,27 @@
+title: Explo
+description: A Material 3 Expressive theme for documentation and blogs, built with Ngwg.
+language: en_US
+url: http://127.0.0.1:4610
+baseurl: /
+source_dir: source
+public_dir: public
+theme:
+  explo:
+    per_page: 2
+    github: https://github.com/0xarch/explo
+    search:
+      index: search-index.json
+themes:
+  explo: ../
+plugins:
+  files:
+    url: https://github.com/Ngwgers/Ngwg-files.git
+  feature:
+    url: https://github.com/Ngwgers/Ngwg-feature.git
+  search:
+    url: https://github.com/Ngwgers/Ngwg-ext-search.git
+  seo:
+    url: https://github.com/Ngwgers/Ngwg-ext-seo.git
+    option:
+      generateRSS: true
+      generateSitemap: true

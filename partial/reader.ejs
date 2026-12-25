@@ -1,0 +1,61 @@
+<% const post = kind === "post", index = chapters.findIndex(p => p.url === page.url);
+const neighbors = page.meta.disable_adjacent ? [] : doc && index >= 0 ? [chapters[index-1], chapters[index+1]] : [page.meta._prev,page.meta._next];
+const comments = theme.comments;
+const license = page.meta.license ?? theme.license;
+const licenseName = typeof license === "string" ? license : license?.name;
+const html = (page.html || "").replace(/^\s*<h1[^>]*>(.*?)<\/h1>/i, (all,text) => text.replace(/<[^>]*>/g,"") === heading ? "" : all); %>
+<template id="copy-icon"><%- icon("content-copy") %></template>
+<div class="reading <%= doc ? 'manual' : '' %>">
+  <details class="toc" hidden open><summary><%= t.toc %><%- icon("keyboard-arrow-down") %></summary><nav aria-label="<%= t.toc %>"></nav></details>
+  <article>
+    <div class="line trail">
+      <% if (timeline && page.url.startsWith(timeline.url) && page.url !== timeline.url) { %>
+        <a href="<%= url(timeline.url) %>"><%= title(timeline) %></a>
+      <% } else if (doc || post) { %>
+        <a href="<%= url(doc ? chapters[0]?.url : blog?.url || '/archives/') %>"><%= doc ? t.docs : t.blog %></a>
+        <% if (doc && page.meta.group) { %><%- icon("keyboard-arrow-right") %><%= page.meta.group %><% } %>
+      <% } %>
+      <button id="share" title="<%= t.share %>" aria-label="<%= t.share %>"><%- icon("link") %></button>
+    </div>
+    <h1><%= heading %></h1>
+    <% if (timeline && page.url.startsWith(timeline.url) && page.url !== timeline.url) { %>
+      <div class="meta"><span><%= date(page.meta.date) %></span>
+        <% if (page.meta.location) { %><span><%- icon('location-on-outline') %><%= page.meta.location %></span><% } %>
+      </div>
+    <% } %>
+    <% if (post) { %>
+      <div class="meta"><% if (page.meta.author) { %><strong><%= page.meta.author.name || page.meta.author %></strong><% } %><time><%= date(page.meta.date) %></time><span><%- icon("schedule") %><%= h.readingTime(page) %> <%= t.minutes %></span></div>
+      <% if (page.meta.cover) { %><img class="cover" src="<%= url(page.meta.cover) %>" alt=""><% } %>
+    <% } %>
+    <div class="prose"><%- content(html) %></div>
+    <% if (page.html?.includes("data-segments=")) {
+      const full = [...posts, ...site.hiddenPosts].find(p => p.url === page.url)?.html;
+      const offset = page.html.indexOf('<div class="post-seg-end"');
+      if (full && offset > 0) { %>
+        <noscript><div class="prose"><%- content(full.slice(offset)) %></div></noscript>
+    <% }} %>
+    <% if (kind === "dynamic") { for (const p of updates) { %>
+      <a class="entry" href="<%= url(p.url) %>"><time><%= date(p.meta.date) %></time><strong><%= title(p) %></strong><%- icon("arrow-forward") %></a>
+    <% }} %>
+    <div class="chips">
+      <% for (const field of ["categories","tags"]) { for (const term of taxonomy(page,field)) { %>
+        <a href="<%= url('/'+field+'/'+h.slugify(term)+'/') %>"><%- icon(field === 'tags' ? 'sell-outline' : 'folder-outline') %><span><%= term %></span></a>
+      <% }} %>
+    </div>
+    <div class="line info">
+      <% if (page.meta.updated) { %><span><%= t.updated %> <%= date(page.meta.updated) %></span><% } %>
+      <% if (post && licenseName) { if (license.url) { %>
+        <a href="<%= url(license.url) %>" rel="license"><%= licenseName %><%- icon("arrow-outward") %></a>
+      <% } else { %><span><%= licenseName %></span><% }} %>
+      <% if (doc && theme.docs.edit) { %><a href="<%= url(theme.docs.edit + page.relPath) %>"><%- icon("edit-outline") %><%= t.edit %></a><% } %>
+    </div>
+    <nav class="neighbors">
+      <% for (const [i,p] of neighbors.entries()) { if (p) { %>
+        <a href="<%= url(p.url) %>" rel="<%= i ? 'next' : 'prev' %>"><span><%- icon(i ? "arrow-forward" : "arrow-back") %><%= i ? t.next : t.previous %></span><%= title(p) %></a>
+      <% }} %>
+    </nav>
+    <% if (comments.repo && comments.repoId && comments.category && comments.categoryId && page.meta.comments !== false) { %>
+      <button class="pill" id="comments" data-options="<%= JSON.stringify(comments) %>"><%= t.comments %></button>
+    <% } %>
+  </article>
+</div>

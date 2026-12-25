@@ -1,0 +1,49 @@
+name: explo
+version: 0.4.0
+pjax: true
+engines:
+  ngwg: ">=0.3.0 <0.4.0"
+description: "An expressive documentation and blog theme for Ngwg"
+default_language: en_US
+per_page: 6
+layouts:
+  index: index
+  page: page
+  post: post
+  tag: tag
+  category: category
+  archive: archive
+  notFound: "404"
+asset_build:
+  minify: true
+  entries:
+    /assets/explo.js: src/main.js
+    /assets/explo.css: src/style.css
+appearance:
+  mode: system
+  palette: iris
+  seed: "#625886"
+hero:
+  title: ""
+  description: ""
+  image: ""
+docs:
+  path: /docs/
+  edit: ""
+search:
+  enabled: true
+  index: ""
+  limit: 12
+github: ""
+navigation: []
+links: []
+announcement: ""
+footer: ""
+license:
+  name: ""
+  url: ""
+comments:
+  repo: ""
+  repoId: ""
+  category: ""
+  categoryId: ""

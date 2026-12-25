@@ -1,0 +1,68 @@
+<% const seo = site.extra.seo, brand = site.title || "Explo", reading = ["post","doc","page","dynamic"].includes(kind); %>
+<!doctype html>
+<html lang="<%= langAttr %>" data-mode="<%= theme.appearance.mode %>" data-palette="<%= theme.appearance.palette %>">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title><%= heading === brand ? brand : heading + " · " + brand %></title>
+  <% if (page.meta?.noindex || page.meta?.hidden || page.pagination?.current > 1) { %><meta name="robots" content="noindex"><% } %>
+  <% if (h.seoMeta) {
+    const meta = {title:heading, ...page.meta};
+    const cover = meta.cover || meta.image;
+    if (cover && /^https?:\/\//i.test(seo?.siteUrl)) {
+      const asset = url(cover);
+      meta.cover = asset.startsWith("/") ? seo.siteUrl + asset : asset;
+    }
+  %><%- h.seoMeta({...page, url:path, meta},site) %><% } else { %>
+    <meta name="description" content="<%= page.meta?.description || site.description %>">
+  <% } %>
+  <% if (seo?.generateRSS) { %><link rel="alternate" type="application/rss+xml" href="<%= url(seo.rssPath) %>"><% } %>
+  <link rel="icon" href="<%= url('/assets/mark.svg') %>">
+  <script>
+    try {
+      for (const key of ["mode","palette","size"]) {
+        const value = localStorage.getItem("explo." + key);
+        if (value) document.documentElement.dataset[key] = value;
+      }
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="<%= url('/assets/explo.css') %>">
+  <style><%- require("./lib/colors.cjs")(theme.appearance.seed) %></style>
+  <noscript><style>
+    .bar,#rail,.filters,#share,#comments,.feed-tools { display:none!important }
+    body { padding-left:0!important }
+    .fallback { display:flex; flex-wrap:wrap; padding:16px; gap:16px }
+  </style></noscript>
+  <% if (reading && site.extra.markdown?.tex?.katex) { %>
+    <link data-reader rel="stylesheet" href="<%= url('/assets/katex/katex.min.css') %>">
+  <% } %>
+  <script type="module" src="<%= url('/assets/explo.js') %>"></script>
+</head>
+<body data-pjax="<%= theme.pjax !== false %>" data-root="<%= url('/') %>" data-strings="<%= JSON.stringify(t) %>">
+  <a class="skip pill" href="#main"><%= t.skip %></a>
+  <% if (theme.announcement) { %><div class="notice"><%= theme.announcement %></div><% } %>
+  <%- partial("navigation", { brand }) %>
+  <main class="wrap" id="main" tabindex="-1" data-kind="<%= doc ? 'doc' : kind %>">
+    <% if (reading) { %><div id="progress"></div><% } %>
+    <% if (kind === "404") { %>
+      <section class="missing"><h1>404</h1><p><%= t.missing %></p><a class="pill" href="<%= url('/') %>"><%- icon("home-outline") %><%= t.home %></a></section>
+    <% } else if (reading) { %>
+      <%- partial("reader") %>
+    <% } else if (kind === "archive") { %>
+      <%- partial("archives") %>
+    <% } else { %>
+      <%- partial("feed") %>
+    <% } %>
+  </main>
+  <footer class="wrap"><span><%= theme.footer || "© " + new Date().getFullYear() + " " + brand %></span>
+    <a href="<%= url('/archives/') %>"><%= t.archive %></a>
+    <% if (seo?.generateRSS) { %><a href="<%= url(seo.rssPath) %>"><%- icon("rss-feed") %> RSS</a><% } %>
+    <% if (seo?.generateAtom) { %><a href="<%= url(seo.atomPath) %>">Atom</a><% } %>
+    <% if (theme.github) { %><a class="mobile-github" href="<%= url(theme.github) %>">GitHub</a><% } %>
+    <span>Ngwg · Explo</span>
+  </footer>
+  <button id="top" hidden aria-label="<%= t.top %>"><%- icon("keyboard-arrow-up") %></button>
+  <div id="toast" role="status"></div>
+  <%- partial("dialogs") %>
+</body>
+</html>
