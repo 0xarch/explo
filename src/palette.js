@@ -78,7 +78,7 @@ export async function applyPalette() {
   if (!module || current !== revision) return;
   let seed = presets[color] || color;
   if (image) {
-    const cover = color === 'auto' && $('#main[data-kind="post"] article > img.cover');
+    const cover = color === 'auto' && $('#main[data-kind="post"] .post-hero > img.cover');
     seed = cover && await sample(cover.getAttribute('src'));
     if (current !== revision) return;
     const fromCover = !!seed;

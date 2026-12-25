@@ -83,7 +83,11 @@ Just one sail left on the water. I drew the distant ridgeline on the back of a t
 
 Reserve `/`, `/page/` and `/archives/` for the generator. `per_page` sets the number of articles per batch. Updates join the feed by date, with pinned updates in the first batch. In landscape, swipe sideways, use the arrows or turn the mouse wheel over the cards. The wheel scrolls the page again at either end of the feed. In portrait, scroll down. List view always follows the page vertically. More items load near the end without changing the homepage URL. Use the connected buttons to choose posts, updates or both and sort by date. These choices apply across the feed and fetch remaining batches as needed. Browse categories from the rail. The blog page also has category chips. Select a chip again to clear the filter. Back restores the selection, layout and scroll position. A Load more link works without JavaScript.
 
-Set `cover` or `image` to show an image on a card. `hidden: true` excludes content from public listings, navigation and search. Hidden posts remain available at their URLs. Use `disable_adjacent: true` to hide neighbor links.
+Set `cover` in post front matter to use the same artwork on the feed card and in the article header. `image` is the fallback. Wide screens place the cover beside the date, title and description. Narrow screens stack the two panels. Posts without a cover use a compact heading.
+
+Relative paths start in the Markdown file's directory. For `source/_posts/trips/lake.md`, `cover: lake.jpg` refers to `source/_posts/trips/lake.jpg` and `cover: ../images/lake.svg` refers to `source/_posts/images/lake.svg`. Keep local files inside `source_dir`. A leading slash selects a site path such as `/images/lake.jpg`. Explo applies `baseurl` to local URLs. Absolute HTTPS URLs also work. See the [example post](demo/source/_posts/2026-06-18-expressive.md).
+
+`hidden: true` excludes content from public listings, navigation and search. Hidden posts remain available at their URLs. Use `disable_adjacent: true` to hide neighbor links.
 
 Level two and three headings form the outline. The reader supports code copying, image zoom, synchronized secondary tabs, alerts, Mermaid and math. Use the arrow keys to move between tabs and Enter or Space to select one. Use `tex: true` for math. See the [Markdown examples](demo/source/docs/markdown.md). Copying requires clipboard access.
 

@@ -83,7 +83,11 @@ location: 北岸
 
 保留 `/`、`/page/` 和 `/archives/` 给生成器。`per_page` 控制一批读取的文章数。动态按时间穿插，置顶动态进入首批。横屏时卡片沿多行向右延伸。可在卡片上滚动鼠标滚轮、横向滑动或使用方向按钮浏览。滚到两端后，继续向外滚动滚轮即可上下浏览页面。竖屏时沿页面向下浏览。列表视图始终纵向排列。接近末尾时自动续载，首页地址保持不变。用相连的按钮选择全部、文章或动态，以及最新优先或最早优先。筛选和排序作用于完整内容，必要时读取剩余批次。侧栏的分类入口可浏览各分类。独立博客页也可用分类芯片筛选，再次点击同一项取消筛选。浏览器返回时恢复筛选、布局与阅读位置。关闭 JavaScript 时可用“加载更多”链接。
 
-文章设置 `cover` 或 `image` 后显示卡片配图。`hidden: true` 从公开列表、导航和搜索中隐藏内容，文章直链仍可阅读。`disable_adjacent: true` 隐藏相邻篇目链接。正文的二、三级标题生成目录。阅读页支持代码复制、图片放大、联动的次级选项卡、提示块、Mermaid 和公式。方向键移动选项卡焦点，回车或空格选中。公式可在文首设置 `tex: true`，详见 [Markdown 示例](demo/source/docs/markdown.md)。复制功能需要剪贴板权限。
+博文在文首设置 `cover` 后，信息流卡片和文章页头使用同一张图。未填 `cover` 时读取 `image`。宽屏下，日期、标题和简介位于头图左侧，窄屏下头图放在标题区下方。无头图的文章使用紧凑标题。
+
+相对路径从 Markdown 文件所在的目录开始计算。例如对 `source/_posts/trips/lake.md`，`cover: lake.jpg` 指向 `source/_posts/trips/lake.jpg`，`cover: ../images/lake.svg` 指向 `source/_posts/images/lake.svg`。本地文件须位于 `source_dir` 内。站点路径以 `/` 开头，例如 `/images/lake.jpg`。Explo 为本地地址添加 `baseurl`，也支持完整的 HTTPS 地址。可参考[示例博文](demo/source/_posts/2026-06-18-expressive.md)。
+
+`hidden: true` 从公开列表、导航和搜索中隐藏内容，文章直链仍可阅读。`disable_adjacent: true` 隐藏相邻篇目链接。正文的二、三级标题生成目录。阅读页支持代码复制、图片放大、联动的次级选项卡、提示块、Mermaid 和公式。方向键移动选项卡焦点，回车或空格选中。公式可在文首设置 `tex: true`，详见 [Markdown 示例](demo/source/docs/markdown.md)。复制功能需要剪贴板权限。
 
 ## 配置侧栏
 

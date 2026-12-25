@@ -1,4 +1,5 @@
 <% const post = kind === "post" && !doc;
+const cover = post && coverUrl(page);
 const sequence = doc ? chapters : posts;
 const index = page.meta.disable_adjacent ? -1 : sequence.findIndex(p => p.url === page.url);
 const neighbors = index < 0 ? [] : [sequence[index-1],sequence[index+1]];
@@ -7,9 +8,20 @@ const license = page.meta.license ?? theme.license;
 const licenseName = typeof license === "string" ? license : license?.name;
 const html = (page.html || "").replace(/^\s*<h1[^>]*>(.*?)<\/h1>/i, (all,text) => text.replace(/<[^>]*>/g,"") === heading ? "" : all); %>
 <template id="copy-icon"><%- icon("content-copy") %></template>
+<article>
+<% if (cover) { %>
+  <header class="hero post-hero">
+    <div class="intro">
+      <% if (page.meta.date) { %><time><%= date(page.meta.date) %></time><% } %>
+      <h1><%= heading %></h1>
+      <% if (page.meta.description) { %><p><%= page.meta.description %></p><% } %>
+    </div>
+    <img class="landscape cover" src="<%= cover %>" alt="" fetchpriority="high">
+  </header>
+<% } %>
 <div class="reading <%= doc ? 'manual' : '' %>">
   <details class="toc" hidden open><summary><%= t.toc %><%- icon("keyboard-arrow-down") %></summary><nav aria-label="<%= t.toc %>"></nav></details>
-  <article>
+  <div class="chapter">
     <div class="line trail">
       <% if (!doc && timeline && page.url.startsWith(timeline.url) && page.url !== timeline.url) { %>
         <a href="<%= url(timeline.url) %>"><%= title(timeline) %></a>
@@ -19,16 +31,18 @@ const html = (page.html || "").replace(/^\s*<h1[^>]*>(.*?)<\/h1>/i, (all,text) =
       <% } %>
       <button id="share" title="<%= t.share %>" aria-label="<%= t.share %>"><%- icon("link") %></button>
     </div>
-    <h1><%= heading %></h1>
+    <% if (!cover) { %><h1><%= heading %></h1><% } %>
     <% if (!doc && timeline && page.url.startsWith(timeline.url) && page.url !== timeline.url) { %>
       <div class="meta"><span><%= date(page.meta.date) %></span>
         <% if (page.meta.location) { %><span><%- icon('location-on-outline') %><%= page.meta.location %></span><% } %>
       </div>
     <% } %>
     <% if (post) { %>
-      <div class="meta"><% if (page.meta.author) { %><strong><%= page.meta.author.name || page.meta.author %></strong><% } %><time><%= date(page.meta.date) %></time><span><%- icon("schedule") %><%= h.readingTime(page) %> <%= t.minutes %></span></div>
-      <% const cover = page.meta.cover || page.meta.image;
-      if (cover) { %><img class="cover" src="<%= url(cover) %>" alt=""><% } %>
+      <div class="meta">
+        <% if (page.meta.author) { %><strong><%= page.meta.author.name || page.meta.author %></strong><% } %>
+        <% if (!cover && page.meta.date) { %><time><%= date(page.meta.date) %></time><% } %>
+        <span><%- icon("schedule") %><%= h.readingTime(page) %> <%= t.minutes %></span>
+      </div>
     <% } %>
     <div class="prose"><%- content(html) %></div>
     <% if (page.html?.includes("data-segments=")) {
@@ -72,5 +86,6 @@ const html = (page.html || "").replace(/^\s*<h1[^>]*>(.*?)<\/h1>/i, (all,text) =
     <% if (comments.repo && comments.repoId && comments.category && comments.categoryId && page.meta.comments !== false) { %>
       <button class="pill" id="comments" data-options="<%= JSON.stringify(comments) %>"><%= t.comments %></button>
     <% } %>
-  </article>
+  </div>
 </div>
+</article>

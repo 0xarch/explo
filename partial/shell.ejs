@@ -9,10 +9,13 @@ const colors = require("./lib/colors.cjs")(theme.appearance,page.meta?.appearanc
   <% if (page.meta?.noindex || page.meta?.hidden || page.pagination?.current > 1) { %><meta name="robots" content="noindex"><% } %>
   <% if (h.seoMeta) {
     const meta = {title:heading, ...page.meta};
-    const cover = meta.cover || meta.image;
-    if (cover && /^https?:\/\//i.test(seo?.siteUrl)) {
-      const asset = url(cover);
-      meta.cover = asset.startsWith("/") ? seo.siteUrl + asset : asset;
+    const cover = coverUrl(page);
+    if (cover) {
+      const absolute = /^https?:\/\//i.test(seo?.siteUrl) && URL.canParse(cover,seo.siteUrl);
+      meta.cover = absolute ? new URL(cover,seo.siteUrl).href : cover;
+    } else {
+      delete meta.cover;
+      delete meta.image;
     }
   %><%- h.seoMeta({...page, url:path, meta},site) %><% } else { %>
     <meta name="description" content="<%= page.meta?.description || site.description %>">

@@ -1,4 +1,5 @@
 import "@m3e/web/tabs";
+import { withBase } from "../lib/srcset.js";
 import { $, all, make, root, t, copy, dark, fetchText, notify, loading, retry } from "./ui.js";
 
 function responsivePanel(selector, width, signal) {
@@ -160,6 +161,9 @@ async function segments(container, signal) {
       fragment.innerHTML = html.join("");
       for (const next of all(".post-seg-end", fragment.content)) next.remove();
       if (root !== "/") {
+        for (const node of all("[srcset]",fragment.content)) {
+          node.setAttribute("srcset",withBase(node.getAttribute("srcset"),root));
+        }
         for (const attr of ["src","href","poster"]) {
           for (const node of all("[" + attr + "]", fragment.content)) {
             const value = node.getAttribute(attr);

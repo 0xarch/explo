@@ -39,7 +39,7 @@ To override the site settings for one page, put either field in its Markdown fro
 
 ```yaml
 ---
-cover: /assets/art-1.svg
+cover: ./images/shapes.svg
 appearance:
   color: auto
   scheme: Vibrant
@@ -55,6 +55,8 @@ Link to any site path, web address or page anchor. A blank `url` opens the first
 The default `outline` matches the adjacent counters. Choose `surface`, `primary`, `secondary` or `tertiary` for a filled button. For a softer accent, use `primary-container`, `secondary-container` or `tertiary-container`.
 
 ## Choose artwork
+
+The [example post](/posts/expressive/) lives in `source/_posts/` and uses `source/_posts/images/shapes.svg`. A relative cover path starts in the Markdown file's directory. The feed card and article header use the same image, even with a custom permalink. For a site path, use a leading slash, as in `/images/lake.webp`.
 
 Put a wide image in `source/images/` and set `hero.image` to its site path. Keep the subject near the center so it survives a narrower crop. The artwork sits beside the headline on large screens and below it on phones.
 

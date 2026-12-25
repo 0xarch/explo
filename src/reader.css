@@ -4,12 +4,14 @@
   grid-template-areas:"article toc"; justify-content:center;
   align-items:start; gap:clamp(24px,4vw,72px); margin-top:32px;
 }
-.reading article { grid-area:article; min-width:0 }
+.reading > .chapter { grid-area:article; min-width:0 }
 .reading h1 { margin:12px 0 24px }
 .trail { color:var(--secondary); font-size:15px; font-weight:580; justify-content:flex-start; gap:6px }
 .trail button { margin-left:auto }
 .trail > svg { width:18px }
-.cover { width:100%; border-radius:32px; margin-top:28px; max-height:360px; object-fit:cover }
+.post-hero time { margin-bottom:18px; font-weight:560 }
+.post-hero h1 { font-size:clamp(36px,4.25vw,96px); line-height:1.08; letter-spacing:-.035em }
+.post-hero + .reading { margin-top:clamp(24px,4vw,80px) }
 .toc { position:sticky; top:calc(var(--bar) + 24px); max-height:calc(100dvh - var(--bar) - 56px); overflow:auto; scrollbar-width:thin }
 summary { display:flex; align-items:center; gap:8px; padding:10px 12px; font-weight:650; border-radius:20px; list-style:none }
 summary::-webkit-details-marker { display:none }

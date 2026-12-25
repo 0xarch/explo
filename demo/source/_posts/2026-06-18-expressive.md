@@ -1,7 +1,7 @@
 ---
 title: Designing with shape and color
 description: How a small set of shapes and colors gives Explo its visual identity.
-cover: /assets/art-1.svg
+cover: ./images/shapes.svg
 appearance:
   color: auto
   scheme: Vibrant
