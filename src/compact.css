@@ -42,9 +42,9 @@
   .rows img { width:26% }
   .rows .summary p { display:none }
   .rows .summary h3 { font-size:19px; margin:8px 0 0 }
-  .feed-tools { gap:6px; width:100% }
+  .feed-tools { width:100% }
   #type { width:100% }
-  #order { flex:1 0 218px }
+  #order { flex:1; margin-right:6px }
   .types button { flex:1; padding-inline:8px; font-size:15px }
   .section-title a { font-size:14px; gap:4px }
   .entry { gap:10px; flex-wrap:wrap }
@@ -64,8 +64,12 @@
   .swatches button { min-width:40px; min-height:40px }
   .filters { gap:6px }
   #order button { padding-inline:4px; font-size:14px }
-  .feed-tools { gap:2px }
+  #order { margin-right:2px }
   .meta { gap:8px; font-size:13px }
+}
+@media (orientation:landscape) and (max-width:429px) {
+  .feed-tools:has(.pan) { flex-wrap:wrap; row-gap:6px }
+  .feed-tools:has(.pan) #order { flex-basis:100%; margin-right:0 }
 }
 @media (prefers-reduced-motion:reduce) {
   *,*::before,*::after { transition:none!important; animation:none!important; scroll-behavior:auto!important }

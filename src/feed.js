@@ -30,7 +30,7 @@ export function setupFeed(signal, hydrate) {
   function controls() {
     if (!pan) return;
     const limit = cards.scrollWidth - cards.clientWidth;
-    pan.hidden = !cards.classList.contains('horizontal') || limit <= 1;
+    pan.inert = !cards.classList.contains('horizontal') || limit <= 1;
     pan.firstElementChild.disabled = cards.scrollLeft < 1;
     pan.lastElementChild.disabled = cards.scrollLeft >= limit - 1;
   }

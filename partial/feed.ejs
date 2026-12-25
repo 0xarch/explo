@@ -44,8 +44,14 @@ const total = home ? posts.length + updates.length : items.length; %>
           <button value="desc" aria-pressed="true"><%- icon('check') %><%= t.newest %></button>
           <button value="asc" aria-pressed="false"><%- icon('check') %><%= t.oldest %></button>
         </div>
-        <button id="view" aria-label="<%= t.rows %>" aria-pressed="false"><%- icon('format-list-bulleted') %><%- icon('grid-view-outline') %></button>
-        <% if (home) { %><div class="pan" hidden>
+        <button id="view" class="icon-toggle" aria-label="<%= t.rows %>" aria-pressed="false" aria-controls="feed">
+          <span class="icon-track" aria-hidden="true">
+            <% for (const name of ['view-list','grid-view']) { %>
+              <span class="tool-icon"><%- icon(name + '-outline') %><%- icon(name) %></span>
+            <% } %>
+          </span>
+        </button>
+        <% if (home) { %><div class="pan" inert>
           <button aria-label="<%= t.left %>" aria-controls="feed"><%- icon('arrow-back') %></button>
           <button aria-label="<%= t.right %>" aria-controls="feed"><%- icon('arrow-forward') %></button>
         </div><% } %>

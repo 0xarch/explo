@@ -42,6 +42,16 @@ button:active,.pill:active { border-radius:14px; transform:scale(.97) }
 :focus-visible { outline:3px solid var(--primary); outline-offset:3px }
 ::selection { background:var(--tonal); color:var(--ink) }
 .icon { width:24px; height:24px; flex:none; display:inline-block; vertical-align:middle }
+button.icon-toggle { width:48px; height:48px; border:1px solid var(--line); overflow:hidden; background:transparent; transition:none }
+.icon-toggle::before { content:''; position:absolute; inset:0; background:currentColor; opacity:0; transition:opacity .3s cubic-bezier(.2,0,0,1) }
+.icon-toggle:is(:hover,:focus-visible)::before { opacity:.08 }
+.icon-toggle:active { border-radius:100px; transform:none }
+.tool-icon { display:grid; place-items:center; height:48px; width:48px }
+.tool-icon .icon { grid-area:1/1; transition:opacity .2s cubic-bezier(.2,0,0,1) }
+.tool-icon .icon:last-child,.icon-toggle:is(:hover,:focus-visible) .icon:first-child { opacity:0 }
+.icon-toggle:is(:hover,:focus-visible) .icon:last-child { opacity:1 }
+.icon-track { height:48px; transition:transform .3s cubic-bezier(.2,0,0,1) }
+.icon-toggle[aria-pressed=true] .icon-track { transform:translateY(-100%) }
 .wrap { margin-inline:var(--pad) }
 main { min-height:calc(100svh - 250px); padding-top:var(--pad) }
 main:focus { outline:0 }

@@ -20,11 +20,11 @@
     </nav>
     <div class="tools">
       <% if (theme.github) { %><%- partial('github') %><% } %>
-      <button data-open="appearance" aria-haspopup="dialog" aria-controls="appearance" aria-expanded="false" aria-label="<%= t.look %>" title="<%= t.look %>">
+      <button class="icon-toggle" data-open="appearance" aria-haspopup="dialog" aria-controls="appearance" aria-expanded="false" aria-label="<%= t.look %>" title="<%= t.look %>">
         <span class="tool-icon"><%- icon('palette-outline') %><%- icon('palette') %></span>
       </button>
-      <button id="mode" role="switch" aria-label="<%= t.dark %>" data-default="<%= theme.appearance.mode %>">
-        <span class="mode-track" aria-hidden="true">
+      <button id="mode" class="icon-toggle" role="switch" aria-label="<%= t.dark %>" data-default="<%= theme.appearance.mode %>">
+        <span class="icon-track" aria-hidden="true">
           <% for (const name of ['dark-mode','light-mode']) { %>
             <span class="tool-icon"><%- icon(name + '-outline') %><%- icon(name) %></span>
           <% } %>
