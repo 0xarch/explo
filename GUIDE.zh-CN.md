@@ -1,0 +1,114 @@
+# Explo 部署与配置
+
+[English](GUIDE.md) · [项目首页](README.zh-CN.md) · [架构](STRUCTURES.zh-CN.md)
+
+## 运行示例站
+
+准备 Git、Fish 和 Bun。示例站使用 Bun 1.4.5 验证。首次安装需要访问 GitHub 和 npm。
+
+```sh
+git clone https://github.com/0xarch/explo.git
+cd explo
+bun install --frozen-lockfile
+bun run dev
+```
+
+打开[本地预览](http://127.0.0.1:4610/)，修改 `demo/source/` 下的 Markdown 或当前仓库中的主题文件。按 Ctrl+C 停止预览。`bun run build` 将静态站点写入 `demo/public/`。
+
+示例的 `themes.explo` 指向仓库根目录。Bun 根据 `demo/package.json` 和 `demo/bun.lock` 安装 Ngwg Core 和 CLI，CLI 按 `demo/ngwg.lock` 下载四个插件到 `demo/.ngwg/plugins/`。
+
+## 接入已有站点
+
+使用 [Ngwg CLI](https://github.com/Ngwgers/Ngwg-cli) 0.3.x 及默认的 `files` 和 `feature` 插件。将下列设置合入站点的 `ngwg.yaml`，使用 `theme` 选择主题，在 `themes` 中声明来源。完整默认值见 [theme.yaml](theme.yaml)。界面语言可选 `zh_CN` 或 `en_US`。
+
+```yaml
+language: zh_CN
+themes:
+  explo: https://github.com/0xarch/explo.git
+theme:
+  explo:
+    per_page: 6
+    pjax: true
+    appearance:
+      mode: system
+      palette: iris
+      seed: "#625886"
+    docs:
+      path: /docs/
+    search:
+      enabled: true
+      limit: 12
+```
+
+在站点根目录运行 `ngwg install` 安装组件。使用 `ngwg dev` 预览，使用 `ngwg build` 生成静态站点。默认输出目录为 `public/`。如需固定主题和插件版本，运行 `ngwg lock` 并将站点的 `ngwg.lock` 纳入版本控制。
+
+## 组织内容
+
+| 来源 | 用途 |
+| --- | --- |
+| `source/docs/index.md` 和 `source/docs/*.md` | 用 `group` 分章，用数字 `order` 排序。其他位置的文档设置 `layout: doc` |
+| `source/_posts/2026-06-01-note.md` | 文章支持 `title`、`description`、`date`、`updated`、`author`、`cover`、`tags`、`categories`、`pinned` |
+| `source/blog/index.md` | `layout: blog` 提供全部文章视图。省略该页时，首页文章计数指向归档 |
+| `source/dynamic/index.md` | 设置栏目标题和 `layout: dynamic`，子页面作为动态进入首页 |
+| `source/about/index.md` | 公开的关于页自动加入默认导航 |
+| `source/images/` | 图片可用 `/images/name.webp` 等站内路径 |
+
+例如将一条动态保存到 `source/dynamic/2026-06-16-lake.md`。
+
+```markdown
+---
+title: 风起之前
+date: 2026-06-16 17:20
+location: 北岸
+---
+湖面只剩下一艘帆船。我在车票背面画下了对面的山脊。
+```
+
+保留 `/`、`/page/` 和 `/archives/` 给生成器。`per_page` 控制一批读取的文章数。动态按时间穿插，置顶动态进入首批。横屏时卡片沿多行向右延伸，使用触控滑动、横向滚动或方向按钮浏览。竖屏时沿页面向下浏览。列表视图始终纵向排列。接近末尾时自动续载，首页地址保持不变。用相连的按钮选择全部、文章或动态，以及最新优先或最早优先。筛选和排序作用于完整内容，必要时读取剩余批次。侧栏的分类入口可浏览各分类。独立博客页也可用分类芯片筛选，再次点击同一项取消筛选。浏览器返回时恢复筛选、布局与阅读位置。关闭 JavaScript 时可用“加载更多”链接。
+
+文章设置 `cover` 或 `image` 后显示卡片配图。`hidden: true` 从公开列表、导航和搜索中隐藏内容，文章直链仍可阅读。`disable_adjacent: true` 隐藏相邻篇目链接。正文的二、三级标题生成目录。阅读页支持代码复制、图片放大、联动的次级选项卡、提示块、Mermaid 和公式。方向键移动选项卡焦点，回车或空格选中。公式可在文首设置 `tex: true`，详见 [Markdown 示例](demo/source/docs/markdown.md)。复制功能需要剪贴板权限。
+
+## 配置侧栏
+
+`navigation` 留空时按首页、文档、归档、分类、标签、动态、关于排列，自动省略缺少内容的入口。设置该数组可指定顺序、选择内置入口并插入自定义菜单。`links` 接受同样的自定义对象，追加到末尾。超过七个入口时，第七个及后续入口收进“更多”。下面的配置放在 `theme.explo` 下。
+
+```yaml
+navigation:
+  - home
+  - docs
+  - archive
+  - categories
+  - tags
+  - updates
+  - name: 探索
+    icon: explore-outline
+    children:
+      - { name: 关于, url: /about/ }
+      - { name: Ngwg, url: https://github.com/Ngwgers }
+```
+
+自定义项使用 `name`、`url` 和可选的 Material Symbols 图标名 `icon`。提供 `children` 时，父项的 `url` 可省略。填写后它会成为二级菜单首个链接。站内地址从 `/` 开始，外部地址使用完整 HTTP 或 HTTPS 网址。
+
+- 鼠标在入口停留 200 毫秒后预览二级菜单，移入面板可继续浏览，移出时回到当前栏目。各栏目共用一个面板，滑入与滑出各用 300 毫秒。宽度达到 1200 像素时，当前页面所属的二级栏常驻。840 至 1199 像素时，二级栏覆盖内容。键盘使用右方向键进入，左方向键或 Esc 返回。窄于 840 像素时，从左上角打开抽屉，返回箭头或 Esc 回到上级，点击遮罩关闭。
+- 归档展开当前文章所属年份，其他页面优先展开今年，没有当年文章时展开最近年份。展开年份、分类或标签可查看组内全部公开文章。点击分类或标签名可直接打开对应的列表页。
+- 首页续载与分段正文共用加载状态。请求超过 200 毫秒才显示指示器，减少动态效果时保留文字。请求失败可原地重试。切页取消未完成的请求。
+
+## 外观与导航过渡
+
+点击月亮切到深色，点击太阳切到浅色。选中与系统一致的配色时恢复自动跟随，系统配色变化也会清除手动覆盖。`appearance.mode` 可设置为 `system`、`light` 或 `dark`，用于首次访问。
+
+调色板横屏时在按钮旁打开，竖屏时居中。配色和正文字号保存在当前设备。`appearance.palette` 支持 `iris`、`ocean`、`forest`、`rose`、`amber`。六位十六进制颜色 `seed` 定义 `iris`。
+
+`hero.title`、`hero.description` 和 `hero.image` 覆盖标题、简介和插图。宽屏插图按容器裁切，主体宜居中。`github`、`announcement` 和 `footer` 指定仓库、公告与页脚。`docs.edit` 填写指向源目录且以斜杠结尾的编辑地址。
+
+`pjax` 默认开启。站内 HTML 导航替换主内容并保留侧栏和外观。支持 View Transitions 的浏览器使用原生过渡，其他浏览器使用 CSS 入场动画。系统开启减少动态效果时跳过动画。外链、下载、页内锚点和带 `data-no-pjax` 的链接由浏览器处理。含可执行正文脚本的页面整页加载。需要逐页执行全局脚本时设置 `pjax: false`。
+
+## 搜索与发布
+
+Ctrl 或 Cmd 加 K 打开搜索。归档目录包含公开内容的标题、标签、分类、描述与约 1800 字符正文。启用 Ngwg-ext-search 后，`search.index` 可填写插件的 `indexPath`，例如 `search-index.json`。Ngwg-ext-seo 根据配置生成元数据、订阅源和站点地图。
+
+`license.name` 和 `license.url` 指定文章许可，单篇可用字符串或对象覆盖 `license`。使用 Giscus 时启用仓库 Discussions 并安装 Giscus，在 `comments` 下填写公开的 `repo`、`repoId`、`category` 和 `categoryId`。读者主动加载评论时才连接外部服务。单页设置 `comments: false` 可禁用评论。
+
+发布前更新 `demo/ngwg.yaml` 中的站名、简介、语言、GitHub 和 `url`。`url` 使用站点源地址，`baseurl` 使用 `/` 或 `/guide/` 等发布路径。主题为 Markdown 中以 `/` 开头的站内路径补齐前缀。运行 `bun run build`，上传 `demo/public/` 的全部内容，保留目录结构并启用目录索引。将错误页设为 `404.html`，通过 HTTP 或 HTTPS 访问。
+
+主题包含原创 SVG 插图。Google Sans Flex、Material Symbols、Lit 和 @m3e/web 的许可文件位于 `assets/licenses/`。

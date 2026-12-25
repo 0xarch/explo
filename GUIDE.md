@@ -1,0 +1,116 @@
+# Publishing with Explo
+
+[简体中文](GUIDE.zh-CN.md) · [Overview](README.md) · [Architecture](STRUCTURES.md)
+
+## Run the example site
+
+Install Git, Fish and Bun. The example was tested with Bun 1.4.5. Allow access to GitHub and npm on the first run.
+
+```sh
+git clone https://github.com/0xarch/explo.git
+cd explo
+bun install --frozen-lockfile
+bun run dev
+```
+
+Open [the preview](http://127.0.0.1:4610/) and edit the Markdown in `demo/source/` or the theme files in this checkout. Press Ctrl+C to stop the server. Run `bun run build` to write the static site to `demo/public/`.
+
+The example points `themes.explo` at the repository root. Bun installs Ngwg Core and CLI from `demo/package.json` and `demo/bun.lock`. The CLI downloads the four plugins pinned in `demo/ngwg.lock` to `demo/.ngwg/plugins/`.
+
+## Connect an existing site
+
+Use [Ngwg CLI](https://github.com/Ngwgers/Ngwg-cli) 0.3.x with the default `files` and `feature` plugins. Merge the following settings into your site's `ngwg.yaml`. Select the theme in `theme` and declare its source in `themes`. See [theme.yaml](theme.yaml) for all defaults. The interface supports `en_US` and `zh_CN`.
+
+```yaml
+language: en_US
+themes:
+  explo: https://github.com/0xarch/explo.git
+theme:
+  explo:
+    per_page: 6
+    pjax: true
+    appearance:
+      mode: system
+      palette: iris
+      seed: "#625886"
+    docs:
+      path: /docs/
+    search:
+      enabled: true
+      limit: 12
+```
+
+Run `ngwg install` in the site directory to fetch components. Use `ngwg dev` to preview and `ngwg build` to generate the site in `public/` by default. To pin the theme and plugins, run `ngwg lock` and commit the site's `ngwg.lock`.
+
+## Organize content
+
+| Source | Purpose |
+| --- | --- |
+| `source/docs/index.md` and `source/docs/*.md` | Chapters grouped by `group` and sorted by numeric `order`. Use `layout: doc` elsewhere |
+| `source/_posts/2026-06-01-note.md` | Article with optional `title`, `description`, `date`, `updated`, `author`, `cover`, `tags`, `categories` and `pinned` |
+| `source/blog/index.md` | Use `layout: blog` for a list of all posts. Without it, the post count opens the archive |
+| `source/dynamic/index.md` | Set `layout: dynamic` and a title. Child pages become updates in the home feed |
+| `source/about/index.md` | A public About page joins the default navigation |
+| `source/images/` | Use paths such as `/images/name.webp` for covers and banners |
+
+For example, save this update as `source/dynamic/2026-06-16-lake.md`.
+
+```markdown
+---
+title: Before the wind picked up
+date: 2026-06-16 17:20
+location: North shore
+---
+Just one sail left on the water. I drew the distant ridgeline on the back of a train ticket.
+```
+
+Reserve `/`, `/page/` and `/archives/` for the generator. `per_page` sets the number of articles per batch. Updates join the feed by date, with pinned updates in the first batch. In landscape, swipe sideways, scroll horizontally or use the arrow controls. In portrait, scroll down. List view always follows the page vertically. More items load near the end without changing the homepage URL. Use the connected buttons to choose posts, updates or both and sort by date. These choices apply across the feed and fetch remaining batches as needed. Browse categories from the rail. The blog page also has category chips. Select a chip again to clear the filter. Back restores the selection, layout and scroll position. A Load more link works without JavaScript.
+
+Set `cover` or `image` to show an image on a card. `hidden: true` excludes content from public listings, navigation and search. Hidden posts remain available at their URLs. Use `disable_adjacent: true` to hide neighbor links.
+
+Level two and three headings form the outline. The reader supports code copying, image zoom, synchronized secondary tabs, alerts, Mermaid and math. Use the arrow keys to move between tabs and Enter or Space to select one. Use `tex: true` for math. See the [Markdown examples](demo/source/docs/markdown.md). Copying requires clipboard access.
+
+## Configure the rail
+
+An empty `navigation` array selects Home, Docs, Archive, Categories, Tags, Updates and About, omitting destinations with no content. Supply a list to choose and order built-in destinations and custom menus. `links` appends more custom items. With over seven destinations, the seventh and subsequent items appear under More. Place this example under `theme.explo`.
+
+```yaml
+navigation:
+  - home
+  - docs
+  - archive
+  - categories
+  - tags
+  - updates
+  - name: Explore
+    icon: explore-outline
+    children:
+      - { name: About, url: /about/ }
+      - { name: Ngwg, url: https://github.com/Ngwgers }
+```
+
+Each custom entry accepts `name`, `url` and an optional Material Symbols `icon`. A parent with `children` can omit `url`. When supplied, the parent's link appears first in the submenu. Use site paths starting with `/` or full HTTP or HTTPS URLs.
+
+- Rest the pointer on a section for 200 milliseconds to preview it. Move into the panel to explore its links. Moving away restores the active section. The shared panel slides in and out over 300 milliseconds. At 1200 pixels and above, the current section stays beside the page. Between 840 and 1199 pixels, panels overlay content. Use Right Arrow to enter a panel and Left Arrow or Escape to return. Below 840 pixels, open the drawer from the top left. The back arrow or Escape returns to the parent menu. Tap the scrim to close.
+- The archive opens the current article's year, otherwise the current year or the latest available year. Expanding a year, category or tag reveals every public article in that group. Select a category or tag name to open its collection page.
+- The feed and article fragments share a loading indicator after 200 milliseconds. Reduced motion uses text. Failed requests can be retried in place. Navigating away cancels outstanding requests.
+
+## Appearance and transitions
+
+The moon switches to dark mode and the sun switches to light mode. Matching the system restores automatic mode. A system appearance change also clears the override. Set `appearance.mode` to `system`, `light` or `dark` for the initial visit.
+
+The palette panel opens beside its button in landscape and at the center in portrait. It stores the palette and reading size on this device. Choose `iris`, `ocean`, `forest`, `rose` or `amber` for `appearance.palette`. A six-digit hex `seed` defines `iris`.
+
+Set `hero.title`, `hero.description` and `hero.image` to override the heading, description and artwork. Keep the subject near the center for responsive cropping. Set `github`, `announcement` and `footer` for repository, notice and footer text. Set `docs.edit` to the source directory's editor URL ending in a slash.
+
+`pjax` defaults to `true`. Internal HTML navigation replaces the main region while retaining navigation and appearance. Supported browsers use View Transitions, with a CSS entrance animation elsewhere. Reduced motion disables both. External links, downloads, in-page anchors and links with `data-no-pjax` use native navigation. Pages with executable article scripts load in full. Set `pjax: false` for integrations that need a fresh document on every visit.
+
+## Search and publishing
+
+Ctrl or Cmd plus K opens search. The archive catalog includes public titles, tags, categories, descriptions and up to about 1800 characters of text. To supplement it with Ngwg-ext-search, set `search.index` to the plugin's `indexPath`, such as `search-index.json`. Ngwg-ext-seo supplies metadata, feeds and the sitemap according to its options.
+
+Set `license.name` and `license.url` for posts. Override `license` with a string or object in front matter. To enable Giscus, configure Discussions and Giscus on the repository and fill the public `repo`, `repoId`, `category` and `categoryId` fields under `comments`. Readers initiate the external connection when they load comments. Set `comments: false` to opt out on a page.
+
+Before publishing, update the title, description, language, GitHub link and `url` in `demo/ngwg.yaml`. Set `url` to the public origin and `baseurl` to the deployment path, such as `/` or `/guide/`. Explo prefixes site paths beginning with `/` in Markdown. Run `bun run build` and upload all of `demo/public/` to that path. Serve directory indexes and use `404.html` for errors. Open the site over HTTP or HTTPS.
+
+Explo includes original SVG artwork. Notices for Google Sans Flex, Material Symbols, Lit and @m3e/web ship under `assets/licenses/`.
