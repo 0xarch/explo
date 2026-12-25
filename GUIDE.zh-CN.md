@@ -49,7 +49,7 @@ theme:
 | `source/docs/index.md` 和 `source/docs/*.md` | 用 `categories` 分组，用数字 `order` 排序。其他位置的文档设置 `layout: doc` |
 | `source/_posts/2026-06-01-note.md` | 文章支持 `title`、`description`、`date`、`updated`、`author`、`cover`、`tags`、`categories`、`pinned` |
 | `source/blog/index.md` | `layout: blog` 提供全部文章视图。省略该页时，首页文章计数指向归档 |
-| `source/dynamic/index.md` | 设置栏目标题和 `layout: dynamic`，子页面作为动态进入首页 |
+| `source/updates/index.md` | 设置 `layout: updates` 和 `title: 动态`，栏目标题也用作导航名称 |
 | `source/about/index.md` | 公开的关于页自动加入默认导航 |
 | `source/images/` | 图片可用 `/images/name.webp` 等站内路径 |
 
@@ -66,9 +66,11 @@ category: 入门
 从安装和配置开始。
 ```
 
-有公开概览的分类会在文档侧栏显示“分类概览”，分类 Chip 链接到该页。其余分类使用静态文字。文档分类与同名博客分类独立。博客归档、分类、标签、筛选与文章流只收录公开博文。Ngwg 和插件按源目录识别 `_posts`，建议将文档放在 `source/docs/` 中，避免进入文章订阅源或生成空的分类与标签文件。
+有公开概览的分类会在文档侧栏显示“分类概览”，分类 Chip 链接到该页。其余分类使用静态文字。文档分类与同名博客分类独立。博客归档、分类、标签与文章筛选只收录公开博文。Ngwg 和插件按源目录识别 `_posts`，建议将文档放在 `source/docs/` 中，避免进入文章订阅源或生成空的分类与标签文件。
 
-例如将一条动态保存到 `source/dynamic/2026-06-16-lake.md`。
+首页信息流混排文章和动态，选择“动态”即可只看动态。栏目目录决定访问地址，可自行命名或沿用已有目录。`layout: dynamic` 是 `layout: updates` 的别名。
+
+每条动态与栏目首页放在同一目录。例如将下面这条动态保存到 `source/updates/2026-06-16-lake.md`。
 
 ```markdown
 ---

@@ -16,7 +16,7 @@ const total = home ? posts.length + updates.length : items.length; %>
           </a>
         <% } %>
         <% if (posts.length) { %><a class="pill tonal" href="<%= url(blogPath) %>"><%- icon('article-outline') %><%= posts.length %> <%= t.posts %></a><% } %>
-        <% if (updates.length) { %><a class="pill tonal" href="<%= url(timeline.url) %>"><%- icon('chat-bubble-outline') %><%= updates.length %> <%= t.updates %></a><% } %>
+        <% if (updates.length) { %><a class="pill tonal" href="<%= url(timeline.url) %>"><%- icon('chat-bubble-outline') %><%= updates.length %> <%= updates.length === 1 ? t.update : t.updates %></a><% } %>
       </div><% } %>
     </div>
     <img alt="" class="landscape <%= theme.hero.image ? '' : 'inlet' %>" src="<%= url(theme.hero.image || '/assets/inlet.svg') %>">
@@ -65,7 +65,7 @@ const total = home ? posts.length + updates.length : items.length; %>
   <div class="cards" id="feed" role="region" aria-label="<%= t.feed %>" data-batch="<%= pg?.current || 1 %>" data-next="<%= pg?.next ? url(pg.next) : '' %>">
     <% for (const [i,p] of items.entries()) {
       const note = notes.includes(p), cats = taxonomy(p,'categories');
-      const label = note ? t.updates : cats[0] || taxonomy(p,'tags')[0] || t.posts;
+      const label = note ? t.update : cats[0] || taxonomy(p,'tags')[0] || t.posts;
       const art = p.meta.cover || p.meta.image; %>
       <a class="card <%= note ? 'note' : 'post' %>" href="<%= url(p.url) %>" data-type="<%= note ? 'note' : 'post' %>" <% if (categories.length) { %>data-categories="<%= JSON.stringify(cats) %>" <% } %>data-date="<%= stamp(p) %>">
         <% if (art) { %><img alt="" src="<%= url(art) %>" loading="<%= i < 3 ? 'eager' : 'lazy' %>"><% } %>

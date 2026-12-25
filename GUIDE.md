@@ -49,7 +49,7 @@ Run `ngwg install` in the site directory to fetch components. Use `ngwg dev` to 
 | `source/docs/index.md` and `source/docs/*.md` | Chapters grouped by `categories` and sorted by numeric `order`. Use `layout: doc` elsewhere |
 | `source/_posts/2026-06-01-note.md` | Article with optional `title`, `description`, `date`, `updated`, `author`, `cover`, `tags`, `categories` and `pinned` |
 | `source/blog/index.md` | Use `layout: blog` for a list of all posts. Without it, the post count opens the archive |
-| `source/dynamic/index.md` | Set `layout: dynamic` and a title. Child pages become updates in the home feed |
+| `source/updates/index.md` | Set `layout: updates` and `title: Updates`. The title also labels the navigation link |
 | `source/about/index.md` | A public About page joins the default navigation |
 | `source/images/` | Use paths such as `/images/name.webp` for covers and banners |
 
@@ -66,9 +66,11 @@ category: Getting started
 Start with installation and configuration.
 ```
 
-A public overview adds a Category overview link to the Docs menu and makes the corresponding chip clickable. Other chips remain plain text. Blog categories with the same names stay separate. Blog archives, categories, tags, filters and the feed include only public articles. Ngwg and its plugins classify `_posts` by source directory. Keep documents in `source/docs/` to exclude them from generated post feeds and avoid empty taxonomy files.
+A public overview adds a Category overview link to the Docs menu and makes the corresponding chip clickable. Other chips remain plain text. Blog categories with the same names stay separate. Blog archives, categories, tags and post filters include only public articles. Ngwg and its plugins classify `_posts` by source directory. Keep documents in `source/docs/` to exclude them from generated post feeds and avoid empty taxonomy files.
 
-For example, save this update as `source/dynamic/2026-06-16-lake.md`.
+The home feed combines posts and short updates. The Updates filter shows only updates. The section directory determines its URL, so you can use a different directory or keep an existing one. `layout: dynamic` is an alias for `layout: updates`.
+
+Save each update alongside the section index. For example, use `source/updates/2026-06-16-lake.md` for this entry.
 
 ```markdown
 ---

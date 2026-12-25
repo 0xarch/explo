@@ -41,7 +41,7 @@ Save a post as `source/_posts/2026-04-15-first-walk.md`. Ngwg reads the date fro
 
 ## Share an update
 
-Create `source/dynamic/index.md` with a title and `layout: dynamic`. Save each note beside it with `title`, `date` and an optional `location`. The homepage orders updates and articles together. Select Updates to see notes from the whole site.
+Create `source/updates/index.md` with `title: Updates` and `layout: updates`. Save each update beside it with a `title`, a `date` and an optional `location`. The home feed combines updates and posts in date order. Select Updates to show only short updates.
 
 ## Browse the feed
 

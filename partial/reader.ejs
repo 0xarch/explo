@@ -36,7 +36,7 @@ const html = (page.html || "").replace(/^\s*<h1[^>]*>(.*?)<\/h1>/i, (all,text) =
       if (full && offset > 0) { %>
         <noscript><div class="prose"><%- content(full.slice(offset)) %></div></noscript>
     <% }} %>
-    <% if (kind === "dynamic") { for (const p of updates) { %>
+    <% if (kind === "updates") { for (const p of updates) { %>
       <a class="entry" href="<%= url(p.url) %>"><time><%= date(p.meta.date) %></time><strong><%= title(p) %></strong><%- icon("arrow-forward") %></a>
     <% }} %>
     <% if (docItems) { %>
