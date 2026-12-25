@@ -21,11 +21,12 @@ Visit `http://127.0.0.1:4610/`. Edit a chapter and save it to see the preview up
 
 ## Connect an existing site
 
-Use Ngwg 0.3 with its default files and feature plugins. Set the active theme and its repository in your site's `ngwg.yaml`. Keep the other site settings.
+Use Ngwg 0.3 with its default files and feature plugins. Set the active theme and its repository in your site's `ngwg.yaml`. Review `plugins/content` before enabling trust. Core uses this permission to load the bundled content plugin and grant custom event access.
 
 ```yaml
 theme:
-  explo: {}
+  explo:
+    trusted: true
 themes:
   explo: https://github.com/0xarch/explo.git
 ```

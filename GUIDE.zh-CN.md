@@ -17,6 +17,8 @@ bun run dev
 
 示例的 `themes.explo` 指向仓库根目录。Bun 根据 `demo/package.json` 和 `demo/bun.lock` 安装 Ngwg Core 和 CLI，CLI 按 `demo/ngwg.lock` 下载四个插件到 `demo/.ngwg/plugins/`。
 
+示例默认使用锁定的 Core。测试本地 Core 时，运行 `bun run build` 或 `bun run dev` 前将 `NGWG_CORE` 指向其仓库目录。示例站插件仍按锁文件加载。
+
 ## 接入已有站点
 
 使用 [Ngwg CLI](https://github.com/Ngwgers/Ngwg-cli) 0.3.x 及默认的 `files` 和 `feature` 插件。将下列设置合入站点的 `ngwg.yaml`，使用 `theme` 选择主题，在 `themes` 中声明来源。完整默认值见 [theme.yaml](theme.yaml)。界面语言可选 `zh_CN` 或 `en_US`。
@@ -27,6 +29,7 @@ themes:
   explo: https://github.com/0xarch/explo.git
 theme:
   explo:
+    trusted: true
     per_page: 6
     pjax: true
     appearance:
@@ -39,6 +42,10 @@ theme:
       enabled: true
       limit: 12
 ```
+
+支持 `plugins.embedded` 的 Core 要求站点显式设置 `theme.explo.trusted: true`。请先审阅[内嵌内容插件](plugins/content/index.js)。信任主题会允许其构建代码运行并获得自定义事件权限。Core 在站点插件之前加载主题内的 `explo-content`，请勿在站点的 `plugins` 中重复声明。
+
+未提供内嵌插件机制的 Core（包括示例锁定的 `8a108e8`）使用模板兼容模式。此模式需要为文档分类编写概览源页面，首页按博文数分批，续载时读取完整页面。建议将文档放在 `_posts/` 之外，避免进入博客订阅源。把未发布页面放入 `source/` 前，请确认 Core 支持普通页面的草稿和定时发布规则。
 
 在站点根目录运行 `ngwg install` 安装组件。使用 `ngwg dev` 预览，使用 `ngwg build` 生成静态站点。默认输出目录为 `public/`。如需固定主题和插件版本，运行 `ngwg lock` 并将站点的 `ngwg.lock` 纳入版本控制。
 
@@ -55,7 +62,7 @@ theme:
 
 文档二级菜单按分类分组。使用 `categories: [入门, 参考]` 可让一篇文档出现在多个分类中，单分类也可以用 `category: 入门`。未填写分类时归入“未分类”。同一篇文档在首页、搜索和上一篇／下一篇中只出现一次。文档忽略 `tags`，正文 Chip 和搜索只使用分类元数据。
 
-要给“入门”分类添加概览，可创建 `source/docs/topics/start.md`。每个分类对应一个独立的 Markdown 页面，文件路径决定访问地址。主题在正文下按 `order` 列出该分类的公开文档，概览本身不计入篇数。省略 `category` 可为“未分类”建立概览。
+内容插件在 `docs.path` 下为每个文档分类生成概览，如 `/docs/topics/reference/`。地址冲突时自动追加数字后缀。已发布的 `doc-category` 源页面优先。要自定义“入门”分类的地址、标题和引言，可创建 `source/docs/topics/start.md`。文件路径决定访问地址。主题在正文下按 `order` 列出该分类的公开文档，概览本身不计入篇数。省略 `category` 可为“未分类”建立概览。
 
 ```markdown
 ---
@@ -66,7 +73,7 @@ category: 入门
 从安装和配置开始。
 ```
 
-有公开概览的分类会在文档侧栏显示“分类概览”，分类 Chip 链接到该页。其余分类使用静态文字。文档分类与同名博客分类独立。博客归档、分类、标签与文章筛选只收录公开博文。Ngwg 和插件按源目录识别 `_posts`，建议将文档放在 `source/docs/` 中，避免进入文章订阅源或生成空的分类与标签文件。
+文档侧栏和分类 Chip 指向同一个概览页。没有可用路由时，Chip 显示为静态文字。文档分类与同名博客分类独立。内容插件在生成路由和订阅源之前，把 `_posts/` 中的文档归入页面集合，保留原有访问地址。博客计数、标签、分类、前后篇、RSS 和 Atom 均排除这些文档。
 
 首页信息流混排文章和动态，选择“动态”即可只看动态。栏目目录决定访问地址，可自行命名或沿用已有目录。`layout: dynamic` 是 `layout: updates` 的别名。
 
@@ -81,7 +88,7 @@ location: 北岸
 湖面只剩下一艘帆船。我在车票背面画下了对面的山脊。
 ```
 
-保留 `/`、`/page/` 和 `/archives/` 给生成器。`per_page` 控制一批读取的文章数。动态按时间穿插，置顶动态进入首批。横屏时卡片沿多行向右延伸。可在卡片上滚动鼠标滚轮、横向滑动或使用方向按钮浏览。滚到两端后，继续向外滚动滚轮即可上下浏览页面。竖屏时沿页面向下浏览。列表视图始终纵向排列。接近末尾时自动续载，首页地址保持不变。用相连的按钮选择全部、文章或动态，以及最新优先或最早优先。筛选和排序作用于完整内容，必要时读取剩余批次。侧栏的分类入口可浏览各分类。独立博客页也可用分类芯片筛选，再次点击同一项取消筛选。浏览器返回时恢复筛选、布局与阅读位置。关闭 JavaScript 时可用“加载更多”链接。
+保留 `/`、`/page/` 和 `/archives/` 给生成器。`per_page` 控制每批博文和动态的合计条数，也适用于只有动态的站点。置顶项优先，组内按时间倒序排列，时间相同的博文排在动态前。批次大小不限制总条数。横屏时卡片沿多行向右延伸。可在卡片上滚动鼠标滚轮、横向滑动或使用方向按钮浏览。滚到两端后，继续向外滚动滚轮即可上下浏览页面。竖屏时沿页面向下浏览。列表视图始终纵向排列。接近末尾时自动续载，首页地址保持不变。用相连的按钮选择全部、文章或动态，以及最新优先或最早优先。筛选和排序作用于完整内容，必要时读取剩余批次。侧栏的分类入口可浏览各分类。独立博客页也可用分类芯片筛选，再次点击同一项取消筛选。浏览器返回时恢复筛选、布局与阅读位置。关闭 JavaScript 时可用“加载更多”链接。
 
 博文在文首设置 `cover` 后，信息流卡片和文章页头使用同一张图。未填 `cover` 时读取 `image`。宽屏下，日期、标题和简介位于头图左侧，窄屏下头图放在标题区下方。无头图的文章使用紧凑标题。
 
@@ -195,7 +202,7 @@ hero:
 
 ## 搜索与发布
 
-按 Ctrl+K 或 Cmd+K 打开搜索。归档目录包含公开内容的标题、标签、分类、描述与约 1800 字符正文。未启用搜索插件或额外索引加载失败时，仍可使用归档目录搜索。
+按 Ctrl+K 或 Cmd+K 打开搜索。内容插件将公开内容的标题、标签、分类、描述及每条约 1800 字符正文写入 `assets/explo-catalog.json`。未加载内嵌插件时，主题从归档页读取搜索目录。没有可选搜索索引时，目录仍可独立使用。
 
 Explo 推荐两个可选插件。按需将对应条目写入站点 `ngwg.yaml` 的 `plugins` 下，依次运行 `ngwg install` 和 `ngwg build`。
 
@@ -206,7 +213,7 @@ plugins:
 ```
 
 - `seo` 根据配置提供页面元数据、订阅源和站点地图。
-- `search` 为归档目录补充文章正文。主题自动读取插件提供的索引路径，包括通过 `plugins.search.option.indexPath` 自定义的路径。可用 `theme.explo.search.index` 手动覆盖。站内路径会自动加上部署前缀。
+- `search` 按 URL 为目录补充正文，支持普通页面索引的 Ngwg-ext-search 也会收录文档和动态。`plugins.search.option.contentLength` 控制每条索引收录的正文长度。主题自动读取插件提供的索引路径，包括通过 `plugins.search.option.indexPath` 自定义的路径。可用 `theme.explo.search.index` 手动覆盖。站内路径会自动加上部署前缀。
 
 `license.name` 和 `license.url` 指定文章许可，单篇可用字符串或对象覆盖 `license`。使用 Giscus 时启用仓库 Discussions 并安装 Giscus，在 `comments` 下填写公开的 `repo`、`repoId`、`category` 和 `categoryId`。读者主动加载评论时才连接外部服务。单页设置 `comments: false` 可禁用评论。
 

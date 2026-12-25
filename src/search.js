@@ -1,8 +1,8 @@
 import { $, all, t, root, make, fetchText } from "./ui.js";
 
 async function catalog(dialog) {
-  // Only the archive contains the search catalog. Reuse it when already there.
-  let json = $("#catalog")?.textContent;
+  // Core versions without embedded plugins carry the catalog in the archive.
+  let json = dialog.dataset.catalog ? await fetchText(dialog.dataset.catalog) : $("#catalog")?.textContent;
   if (!json) {
     const html = await fetchText(root + "archives/");
     json = html.match(/<script type="application\/json" id="catalog">([^<]*)<\/script>/)?.[1];

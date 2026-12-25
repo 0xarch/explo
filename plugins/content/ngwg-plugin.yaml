@@ -1,0 +1,7 @@
+name: explo-content
+version: 0.1.0
+entry: index.js
+engines:
+  ngwg: ">=0.3.0 <0.4.0"
+protocols:
+  - ngwg-helper-v1

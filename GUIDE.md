@@ -17,6 +17,8 @@ Open [the preview](http://127.0.0.1:4610/) and edit the Markdown in `demo/source
 
 The example points `themes.explo` at the repository root. Bun installs Ngwg Core and CLI from `demo/package.json` and `demo/bun.lock`. The CLI downloads the four plugins pinned in `demo/ngwg.lock` to `demo/.ngwg/plugins/`.
 
+The demo uses its pinned Core by default. To test a local Core checkout, set `NGWG_CORE` to its directory when running `bun run build` or `bun run dev`. The demo plugin lockfile still applies.
+
 ## Connect an existing site
 
 Use [Ngwg CLI](https://github.com/Ngwgers/Ngwg-cli) 0.3.x with the default `files` and `feature` plugins. Merge the following settings into your site's `ngwg.yaml`. Select the theme in `theme` and declare its source in `themes`. See [theme.yaml](theme.yaml) for all defaults. The interface supports `en_US` and `zh_CN`.
@@ -27,6 +29,7 @@ themes:
   explo: https://github.com/0xarch/explo.git
 theme:
   explo:
+    trusted: true
     per_page: 6
     pjax: true
     appearance:
@@ -39,6 +42,10 @@ theme:
       enabled: true
       limit: 12
 ```
+
+Core builds that support `plugins.embedded` require `theme.explo.trusted: true`. Review the [bundled content plugin](plugins/content/index.js) before trusting the theme. Trust allows its build code to run with custom event permissions. Core loads `explo-content` from the theme before site plugins. Do not declare it under the site's `plugins`.
+
+Core builds without embedded plugins, including the demo pin `8a108e8`, use template rendering alone. They require explicit documentation overviews, paginate by post count and load complete continuation pages. Keep chapters outside `_posts/` on those builds to keep them out of blog feeds. Check Core support for page drafts and scheduled publication before placing unpublished pages under `source/`.
 
 Run `ngwg install` in the site directory to fetch components. Use `ngwg dev` to preview and `ngwg build` to generate the site in `public/` by default. To pin the theme and plugins, run `ngwg lock` and commit the site's `ngwg.lock`.
 
@@ -55,7 +62,7 @@ Run `ngwg install` in the site directory to fetch components. Use `ngwg dev` to 
 
 The Docs menu groups chapters by category. Use `categories: [Getting started, Reference]` to list a chapter in both sections, or `category: Reference` for a single category. Chapters without a category appear under Uncategorized. Each chapter has one position on the homepage, in search and in the previous/next sequence. The reader and search catalog ignore document `tags` and use categories for topic metadata.
 
-To give a category its own overview, create one Markdown page per category. For example, save the following as `source/docs/topics/start.md`. The path sets the address. The template lists public chapters in `order` below the introduction and excludes the overview from chapter counts. Omit `category` for an Uncategorized overview.
+The content plugin creates an overview for each documentation category under `docs.path`, for example `/docs/topics/reference/`. If a slug is taken, the plugin appends a numeric suffix. A published `doc-category` page takes precedence for its category. To customize the address, title or introduction, create a Markdown page. For example, save the following as `source/docs/topics/start.md`. The path sets the address. The template lists public chapters in `order` below the introduction and excludes the overview from chapter counts. Omit `category` for an Uncategorized overview.
 
 ```markdown
 ---
@@ -66,7 +73,7 @@ category: Getting started
 Start with installation and configuration.
 ```
 
-A public overview adds a Category overview link to the Docs menu and makes the corresponding chip clickable. Other chips remain plain text. Blog categories with the same names stay separate. Blog archives, categories, tags and post filters include only public articles. Ngwg and its plugins classify `_posts` by source directory. Keep documents in `source/docs/` to exclude them from generated post feeds and avoid empty taxonomy files.
+The Docs menu and category chips link to the overview. Without a published route, the chip is plain text. Blog categories with the same names stay separate. The content plugin moves `_posts/` chapters into the page collection before routing and feed generation. They retain their permalinks and stay out of blog counts, tags, categories, adjacent posts, RSS and Atom.
 
 The home feed combines posts and short updates. The Updates filter shows only updates. The section directory determines its URL, so you can use a different directory or keep an existing one. `layout: dynamic` is an alias for `layout: updates`.
 
@@ -81,7 +88,7 @@ location: North shore
 Just one sail left on the water. I drew the distant ridgeline on the back of a train ticket.
 ```
 
-Reserve `/`, `/page/` and `/archives/` for the generator. `per_page` sets the number of articles per batch. Updates join the feed by date, with pinned updates in the first batch. In landscape, swipe sideways, use the arrows or turn the mouse wheel over the cards. The wheel scrolls the page again at either end of the feed. In portrait, scroll down. List view always follows the page vertically. More items load near the end without changing the homepage URL. Use the connected buttons to choose posts, updates or both and sort by date. These choices apply across the feed and fetch remaining batches as needed. Browse categories from the rail. The blog page also has category chips. Select a chip again to clear the filter. Back restores the selection, layout and scroll position. A Load more link works without JavaScript.
+Reserve `/`, `/page/` and `/archives/` for the generator. `per_page` sets the batch size for the combined feed, including sites with only updates. Pinned entries come first, followed by date order. Equal timestamps place articles before updates. Every entry remains reachable. In landscape, swipe sideways, use the arrows or turn the mouse wheel over the cards. The wheel scrolls the page again at either end of the feed. In portrait, scroll down. List view always follows the page vertically. More items load near the end without changing the homepage URL. Use the connected buttons to choose posts, updates or both and sort by date. These choices apply across the feed and fetch remaining batches as needed. Browse categories from the rail. The blog page also has category chips. Select a chip again to clear the filter. Back restores the selection, layout and scroll position. A Load more link works without JavaScript.
 
 Set `cover` in post front matter to use the same artwork on the feed card and in the article header. `image` is the fallback. Wide screens place the cover beside the date, title and description. Narrow screens stack the two panels. Posts without a cover use a compact heading.
 
@@ -197,7 +204,7 @@ hero:
 
 ## Search and publishing
 
-Ctrl+K or Cmd+K opens search. The archive catalog includes public titles, tags, categories, descriptions and up to about 1800 characters of text. It works on its own and stays available if the additional index cannot be loaded.
+Ctrl+K or Cmd+K opens search. The content plugin writes `assets/explo-catalog.json` with public titles, tags, categories, descriptions and up to about 1800 characters of body text per entry. Without the embedded plugin, Explo reads the catalog from the archive. The catalog works independently of the optional search index.
 
 Explo declares two optional plugins. To enable either, add its entry under `plugins` in the site's `ngwg.yaml` and run `ngwg install` followed by `ngwg build`.
 
@@ -208,7 +215,7 @@ plugins:
 ```
 
 - `seo` supplies page metadata, feeds and the sitemap according to its options.
-- `search` supplements the archive catalog with post text. Explo reads the index path from the plugin, including a custom `plugins.search.option.indexPath`. Set `theme.explo.search.index` to override that path. The site deployment prefix applies to local paths.
+- `search` supplements the catalog with matching body text by URL. Ngwg-ext-search builds with page indexing also cover chapters and updates. Set `plugins.search.option.contentLength` to control the amount of indexed text per item. Explo reads the index path from the plugin, including a custom `plugins.search.option.indexPath`. Set `theme.explo.search.index` to override that path. The site deployment prefix applies to local paths.
 
 Set `license.name` and `license.url` for posts. Override `license` with a string or object in front matter. To enable Giscus, configure Discussions and Giscus on the repository and fill the public `repo`, `repoId`, `category` and `categoryId` fields under `comments`. Readers initiate the external connection when they load comments. Set `comments: false` to opt out on a page.
 

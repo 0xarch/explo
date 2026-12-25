@@ -181,8 +181,8 @@ export function setupFeed(signal, hydrate) {
       const html = await loading(end,signal,() => fetchText(url,signal));
       if (signal.aborted) return;
       const doc = new DOMParser().parseFromString(html,'text/html');
-      const feed = $('#main[data-kind="index"] #feed',doc);
-      if (!feed || doc.body.dataset.root !== root || Number(feed.dataset.batch) !== batch + 1) throw Error('Missing feed');
+      const feed = $('#feed',doc);
+      if (!feed || feed.dataset.root !== root || Number(feed.dataset.batch) !== batch + 1) throw Error('Missing feed');
       const incoming = all(':scope > a.card',feed);
       if (!incoming.length) throw Error('Empty feed');
       end.before(...incoming);

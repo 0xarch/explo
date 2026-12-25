@@ -76,7 +76,7 @@ const html = (page.html || "").replace(/^\s*<h1[^>]*>(.*?)<\/h1>/i, (all,text) =
       <% if (post && licenseName) { if (license.url) { %>
         <a href="<%= url(license.url) %>" rel="license"><%= licenseName %><%- icon("arrow-outward") %></a>
       <% } else { %><span><%= licenseName %></span><% }} %>
-      <% if (doc && theme.docs.edit) { %><a href="<%= url(theme.docs.edit + page.relPath) %>"><%- icon("edit-outline") %><%= t.edit %></a><% } %>
+      <% if (doc && page.relPath && theme.docs.edit) { %><a href="<%= url(theme.docs.edit + page.relPath) %>"><%- icon("edit-outline") %><%= t.edit %></a><% } %>
     </div>
     <nav class="neighbors">
       <% for (const [i,p] of neighbors.entries()) { if (p) { %>

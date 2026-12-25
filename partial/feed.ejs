@@ -62,30 +62,9 @@ const total = home ? posts.length + updates.length : items.length; %>
       </div>
     </div>
   <% } %>
-  <div class="cards" id="feed" role="region" aria-label="<%= t.feed %>" data-batch="<%= pg?.current || 1 %>" data-next="<%= pg?.next ? url(pg.next) : '' %>">
-    <% for (const [i,p] of items.entries()) {
-      const note = notes.includes(p), cats = taxonomy(p,'categories');
-      const label = note ? t.update : cats[0] || taxonomy(p,'tags')[0] || t.posts;
-      const art = coverUrl(p); %>
-      <a class="card <%= note ? 'note' : 'post' %>" href="<%= url(p.url) %>" data-type="<%= note ? 'note' : 'post' %>" <% if (categories.length) { %>data-categories="<%= JSON.stringify(cats) %>" <% } %>data-date="<%= stamp(p) %>">
-        <% if (art) { %><img alt="" src="<%= art %>" loading="<%= i < 3 ? 'eager' : 'lazy' %>"><% } %>
-        <div class="summary">
-          <div class="meta">
-            <span><%- icon(note ? 'chat-bubble-outline' : 'article-outline') %><%= label %></span>
-            <time><%= date(p.meta.date) %></time>
-            <% if (p.meta.pinned) { %><span title="<%= t.pinned %>" aria-label="<%= t.pinned %>"><%- icon('keep') %></span><% } %>
-          </div>
-          <h3><%= title(p) %></h3>
-          <p><%= p.meta.description || h.excerpt(p, note ? 290 : 160) %></p>
-          <div class="byline">
-            <% if (note && p.meta.location) { %><%- icon('location-on-outline') %><%= p.meta.location %>
-            <% } else if (!note) { %><%= h.readingTime(p) %> <%= t.minutes %><% } %>
-            <%- icon('arrow-outward') %>
-          </div>
-        </div>
-      </a>
-    <% } %>
-  </div>
+  <% const cards = partial("cards", { pg, categories });
+  if (home && pg.current > 1 && site.extra.explo) site.extra.explo.fragments.set(pg.current,cards); %>
+  <%- cards %>
   <p id="empty" <%- items.length ? 'hidden' : '' %>><%= items.length ? t.empty : t.noPosts %></p>
   <% if (pg?.next) { %><noscript><a class="pill tonal" href="<%= url(pg.next) %>"><%= t.loadMore %></a></noscript><% } %>
 <% } %>

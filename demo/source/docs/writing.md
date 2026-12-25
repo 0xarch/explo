@@ -17,7 +17,7 @@ order: 2
 ---
 ```
 
-To link a category chip to a collection, create a Markdown page such as `source/docs/topics/planning.md`. Its introduction is followed by the public chapters in that category. The chip stays plain text when no matching page exists.
+The embedded content plugin creates a category overview for each section. To choose the address and add an introduction, create a Markdown page such as `source/docs/topics/planning.md`. Public chapters follow the introduction. Core builds without embedded plugins link only categories with an explicit overview page.
 
 ```yaml
 ---

@@ -4,6 +4,8 @@ pjax: true
 engines:
   ngwg: ">=0.3.0 <0.4.0"
 plugins:
+  embedded:
+    explo-content: plugins/content
   optional:
     seo: https://github.com/Ngwgers/Ngwg-ext-seo.git
     search: https://github.com/Ngwgers/Ngwg-ext-search.git
