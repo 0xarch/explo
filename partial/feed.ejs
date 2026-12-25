@@ -62,9 +62,7 @@ const total = home ? posts.length + updates.length : items.length; %>
       </div>
     </div>
   <% } %>
-  <% const cards = partial("cards", { pg, categories });
-  if (home && pg.current > 1 && site.extra.explo) site.extra.explo.fragments.set(pg.current,cards); %>
-  <%- cards %>
+  <%- partial("cards", { pg, categories }) %>
   <p id="empty" <%- items.length ? 'hidden' : '' %>><%= items.length ? t.empty : t.noPosts %></p>
   <% if (pg?.next) { %><noscript><a class="pill tonal" href="<%= url(pg.next) %>"><%= t.loadMore %></a></noscript><% } %>
 <% } %>

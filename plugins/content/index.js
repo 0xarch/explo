@@ -1,23 +1,29 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import content from "../../lib/collections.cjs";
+import urls from "../../lib/urls.cjs";
 
-// buildData has no merged theme or translation context. Apply Core's
-// precedence to the settings needed for routing before templates run.
+// Custom EJS tasks receive exactly the context we supply. Match Core's
+// theme precedence, replacing arrays such as navigation as a whole.
+function merge(base,overrides) {
+  const record = v => v && typeof v === "object" && !Array.isArray(v);
+  const entries = Object.entries(overrides ?? {}).map(([key,value]) =>
+    [key,record(base[key]) && record(value) ? merge(base[key],value) : value]);
+  return { ...base, ...Object.fromEntries(entries) };
+}
+
 async function settings(ctx) {
   const defaults = ctx.yaml.parse(await readFile(join(import.meta.dir,"../../theme.yaml"),"utf8"));
   const { theme, themes, language } = ctx.config;
   const [key,options] = Object.entries(theme)[0];
-  const declared = themes?.[key]?.options;
-  const path = options?.docs?.path ?? declared?.docs?.path ?? defaults.docs.path;
-  const size = options?.per_page ?? declared?.per_page ?? defaults.per_page;
+  const config = merge(defaults,merge(themes?.[key]?.options ?? {},options));
+  const size = config.per_page;
   if (!Number.isSafeInteger(size) || size < 1) throw Error("Explo per_page must be a positive integer");
-  const fallback = options?.default_language ?? declared?.default_language ?? defaults.default_language;
   const locales = new Map([["zh","zh_CN"],["en","en_US"]]);
   const pick = tag => locales.get(String(tag).toLowerCase().split(/[-_.@]/)[0]);
-  const locale = pick(language ?? process.env.NGWG_LANG) || pick(fallback) || "en_US";
-  const { uncategorized } = ctx.yaml.parse(await readFile(join(import.meta.dir,`../../i18n/${locale}.yaml`),"utf8"));
-  return { path, size, uncategorized };
+  const locale = pick(language ?? process.env.NGWG_LANG) || pick(config.default_language) || "en_US";
+  const t = ctx.yaml.parse(await readFile(join(import.meta.dir,`../../i18n/${locale}.yaml`),"utf8"));
+  return { theme:config, path:config.docs.path, size, t };
 }
 
 function separateDocuments(site,path) {
@@ -29,6 +35,11 @@ function separateDocuments(site,path) {
     return { ...p, kind:"page", meta };
   };
   site.pages = site.pages.map(p => content.isDoc(p,path) ? asPage(p) : p);
+  site.hiddenPosts = site.hiddenPosts.filter(p => {
+    if (!content.isDoc(p,path)) return true;
+    site.pages.push(asPage(p));
+    return false;
+  });
   if (!documents.size) return;
   for (const p of documents) site.pages.push(asPage(p));
   const articles = group => group.filter(p => !documents.has(p));
@@ -68,40 +79,42 @@ function overviews(ctx,site,data,path,claimed) {
   }
 }
 
+function catalog(h,site,data,path,t) {
+  const { visible, timeline, notes } = data;
+  const taxonomy = (p,field) => content.taxonomy(p,field,path,t.uncategorized);
+  const entries = [...visible,...site.posts].map(p => ({
+    title:p.meta.title || p.url, url:urls.siteUrl(h,site.baseurl,p.url),
+    type:content.isDoc(p,path) ? t.docs : p.kind === "post" ? t.blog :
+      p === timeline ? t.updates : notes.has(p) ? t.update : t.page,
+    text:[...taxonomy(p,"tags"),...taxonomy(p,"categories"),p.meta.description,h.excerpt({html:p.html},1800)].join(" ").trim()
+  }));
+  return { url:"assets/explo-catalog.json", copy:{ content:new TextEncoder().encode(JSON.stringify(entries)) } };
+}
+
 const helper = {
   name:"explo-content", version:"0.1.0", helpers:{},
   async buildData(ctx,site) {
-    const { path, size, uncategorized } = await settings(ctx);
+    const { theme, path, size, t } = await settings(ctx);
     separateDocuments(site,path);
-    const data = content.collections(site.pages,site.posts,path,uncategorized);
+    const data = content.collections(site.pages,path,t.uncategorized);
     const claimed = new Set([...site.pages,...site.posts,...site.hiddenPosts].map(p => p.url.replace(/\/*$/,"/")));
     overviews(ctx,site,data,path,claimed);
     const feed = [...site.posts,...data.updates].sort(content.recent);
     const total = Math.max(1,Math.ceil(feed.length / size));
     const postBatches = Math.max(1,Math.ceil(site.posts.length / size));
-    const continuations = new Set();
-    // Core already emits routes for post batches. Only supply missing
-    // routes, including on sites consisting entirely of updates.
+    const explo = { ...data, posts:site.posts, feed, notes:new Set(data.updates), size, total };
+    const deployTasks = [];
+    if (theme.search.enabled) deployTasks.push(catalog(ctx.helpers,site,explo,path,t));
+    // Core supplies the full HTML routes covered by its article pagination.
+    // Additional batches and fragments never enter the site page collection.
     for (let current = 2; current <= total; current++) {
       const url = `/page/${current}/`;
       if (claimed.has(url)) throw Error(`Explo feed route ${url} conflicts with a source page`);
-      if (current <= postBatches) continue;
-      const page = { kind:"page", url, meta:{ layout:"index", hidden:true, noindex:true }, pagination:{ current } };
-      continuations.add(page);
-      site.pages.push(page);
+      const context = { site, theme, page:{ pagination:{ current } } };
+      deployTasks.push({ url:url + "cards.html", template:"cards", templateExt:".ejs", context });
+      if (current > postBatches) deployTasks.push({ url:url + "index.html", template:"index", templateExt:".ejs", context });
     }
-    return { explo:{ ...data, posts:site.posts, feed, notes:new Set(data.updates), size, total, continuations, fragments:new Map() } };
-  },
-  async afterDeploy(ctx,{ site, publicDir }) {
-    const { continuations, fragments, catalog, total } = site.extra.explo;
-    // The extra index tasks are transport pages, never search or SEO entries.
-    site.pages = site.pages.filter(p => !continuations.has(p));
-    for (let batch = 2; batch <= total; batch++) {
-      const html = fragments.get(batch);
-      if (!html) throw Error(`Missing Explo feed batch ${batch}`);
-      await writeFile(join(publicDir,"page",String(batch),"cards.html"),html,{ flag:"wx" });
-    }
-    if (catalog) await writeFile(join(publicDir,"assets","explo-catalog.json"),JSON.stringify(catalog),{ flag:"wx" });
+    return { explo, deployTasks };
   }
 };
 

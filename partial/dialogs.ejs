@@ -32,7 +32,7 @@
   const search = site.extra.search;
   const index = theme.search.index || (search?.schema === 'ngwg-ext-search-v1' && search.indexPath);
 %>
-<dialog id="search" aria-label="<%= t.search %>" data-catalog="<%= site.extra.explo ? url('/assets/explo-catalog.json') : '' %>" data-index="<%= index ? url(index) : '' %>" data-limit="<%= theme.search.limit %>">
+<dialog id="search" aria-label="<%= t.search %>" data-catalog="<%= url('/assets/explo-catalog.json') %>" data-index="<%= index ? url(index) : '' %>" data-limit="<%= theme.search.limit %>">
   <div class="line"><%- icon("search") %><input autofocus type="search" aria-label="<%= t.search %>" placeholder="<%= t.placeholder %>"><%- close %></div>
   <div id="results" aria-live="polite"></div>
 </dialog>
