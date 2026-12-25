@@ -43,9 +43,9 @@ theme:
       limit: 12
 ```
 
-Core builds that support `plugins.embedded` require `theme.explo.trusted: true`. Review the [bundled content plugin](plugins/content/index.js) before trusting the theme. Trust allows its build code to run with custom event permissions. Core loads `explo-content` from the theme before site plugins. Do not declare it under the site's `plugins`.
+Explo requires `theme.explo.trusted: true`. Review the [bundled content plugin](plugins/content/index.js) before trusting the theme. Trust allows its build code to run with custom event permissions. Core loads `explo-content` from the theme before site plugins. Do not declare it under the site's `plugins`.
 
-Core builds without embedded plugins, including the demo pin `8a108e8`, use template rendering alone. They require explicit documentation overviews, paginate by post count and load complete continuation pages. Keep chapters outside `_posts/` on those builds to keep them out of blog feeds. Check Core support for page drafts and scheduled publication before placing unpublished pages under `source/`.
+Use Ngwg Core with helper deployment tasks and Ngwg-files with page segmentation and published URL helpers. The demo pins Core `1eb6dbd` and files `a4db375`. Check the component commits in your lockfiles, since several Ngwg builds report version `0.3.0`.
 
 Run `ngwg install` in the site directory to fetch components. Use `ngwg dev` to preview and `ngwg build` to generate the site in `public/` by default. To pin the theme and plugins, run `ngwg lock` and commit the site's `ngwg.lock`.
 
@@ -75,7 +75,7 @@ Start with installation and configuration.
 
 The Docs menu and category chips link to the overview. Without a published route, the chip is plain text. Blog categories with the same names stay separate. The content plugin moves `_posts/` chapters into the page collection before routing and feed generation. They retain their permalinks and stay out of blog counts, tags, categories, adjacent posts, RSS and Atom.
 
-The home feed combines posts and short updates. The Updates filter shows only updates. The section directory determines its URL, so you can use a different directory or keep an existing one. `layout: dynamic` is an alias for `layout: updates`.
+The home feed combines posts and short updates. The Updates filter shows only updates. The directory containing the `layout: updates` index determines the section URL.
 
 Save each update alongside the section index. For example, use `source/updates/2026-06-16-lake.md` for this entry.
 
@@ -94,7 +94,9 @@ Set `cover` in post front matter to use the same artwork on the feed card and in
 
 Relative paths start in the Markdown file's directory. For `source/_posts/trips/lake.md`, `cover: lake.jpg` refers to `source/_posts/trips/lake.jpg` and `cover: ../images/lake.svg` refers to `source/_posts/images/lake.svg`. Keep local files inside `source_dir`. A leading slash selects a site path such as `/images/lake.jpg`. Explo applies `baseurl` to local URLs. Absolute HTTPS URLs also work. See the [example post](demo/source/_posts/2026-06-18-expressive.md).
 
-`hidden: true` excludes content from public listings, navigation and search. Hidden posts remain available at their URLs. Use `disable_adjacent: true` to hide neighbor links.
+`hidden: true` keeps a page reachable by URL and excludes it from public listings, navigation and the Explo search dialog. Use `disable_adjacent: true` to hide neighbor links.
+
+Ngwg-files splits long posts, chapters and regular pages at block boundaries. Set `plugins.files.option.segment_threshold` to choose the minimum HTML length and `plugins.files.option.chunk_size` to set the target fragment length. The defaults are 8000 and 4000 characters. A negative chunk size disables segmentation across the site. Set `no_segment: true` in front matter to keep one page whole. Readers without JavaScript receive the full text.
 
 Level two and three headings form the outline. The reader supports code copying, image zoom, synchronized secondary tabs, alerts, Mermaid and math. Use the arrow keys to move between tabs and Enter or Space to select one. Use `tex: true` for math. See the [Markdown examples](demo/source/docs/markdown.md). Copying requires clipboard access.
 
@@ -204,7 +206,7 @@ hero:
 
 ## Search and publishing
 
-Ctrl+K or Cmd+K opens search. The content plugin writes `assets/explo-catalog.json` with public titles, tags, categories, descriptions and up to about 1800 characters of body text per entry. Without the embedded plugin, Explo reads the catalog from the archive. The catalog works independently of the optional search index.
+Ctrl+K or Cmd+K opens search. The content plugin supplies `assets/explo-catalog.json` with public titles, content types, tags, categories, descriptions and up to about 1800 characters of text per entry. Set `theme.explo.search.enabled: false` to omit the dialog and catalog.
 
 Explo declares two optional plugins. To enable either, add its entry under `plugins` in the site's `ngwg.yaml` and run `ngwg install` followed by `ngwg build`.
 
@@ -215,7 +217,9 @@ plugins:
 ```
 
 - `seo` supplies page metadata, feeds and the sitemap according to its options.
-- `search` supplements the catalog with matching body text by URL. Ngwg-ext-search builds with page indexing also cover chapters and updates. Set `plugins.search.option.contentLength` to control the amount of indexed text per item. Explo reads the index path from the plugin, including a custom `plugins.search.option.indexPath`. Set `theme.explo.search.index` to override that path. The site deployment prefix applies to local paths.
+- `search` adds body text for matching public URLs, including chapters and updates. Set `plugins.search.option.contentLength` to control the indexed text length. Explo reads `plugins.search.option.indexPath` from the plugin. Use `theme.explo.search.index` to override the path. The catalog also works when the index is unavailable.
+
+`plugins.search.option.index_hidden: true` publishes hidden posts and pages in the downloadable JSON index. The Explo dialog only shows entries from the public catalog. `plugins.seo.option.index_hidden: true` includes hidden URLs in the sitemap. Both options default to `false`. Hidden URLs are publicly accessible.
 
 Set `license.name` and `license.url` for posts. Override `license` with a string or object in front matter. To enable Giscus, configure Discussions and Giscus on the repository and fill the public `repo`, `repoId`, `category` and `categoryId` fields under `comments`. Readers initiate the external connection when they load comments. Set `comments: false` to opt out on a page.
 

@@ -3,7 +3,7 @@ title: Writing content
 categories: [Essentials, Reference]
 order: 2
 ---
-A site can contain chapters, articles and short updates. Give each page a title. Use level-two and level-three headings for sections that readers can link to directly.
+A site can contain chapters, articles and short updates. Give each page a title. Ngwg-files splits long articles and chapters into fragments for the reader. Set `no_segment: true` in front matter to keep one page whole. Use level-two and level-three headings for sections that readers can link to directly.
 
 ## Organize chapters
 
@@ -17,7 +17,7 @@ order: 2
 ---
 ```
 
-The embedded content plugin creates a category overview for each section. To choose the address and add an introduction, create a Markdown page such as `source/docs/topics/planning.md`. Public chapters follow the introduction. Core builds without embedded plugins link only categories with an explicit overview page.
+The embedded content plugin creates a category overview for each section. To choose the address and add an introduction, create a Markdown page such as `source/docs/topics/planning.md`. Public chapters follow the introduction.
 
 ```yaml
 ---

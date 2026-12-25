@@ -19,11 +19,11 @@ flowchart LR
 
 ## Rendering
 
-Core applies publication rules before the embedded `plugins/content` helper runs. The helper separates documentation from blog indexes, creates missing category overviews, and sorts articles and updates together. It stores the collections in `site.extra.explo`, reuses Core's post pagination routes and supplies any additional batches as page tasks. Its `afterDeploy` hook removes those extra tasks from the page list before the search and SEO plugins run.
+Core applies publication rules before the embedded `plugins/content` helper runs. The helper prepares build-local copies of parsed pages, separates documentation from blog indexes and creates missing category overviews in `site.pages`. Search and sitemap plugins see those overviews. `lib/collections.cjs` groups chapters and sorts posts and updates for `site.extra.explo`.
 
-`lib/collections.cjs` supplies grouping and sorting for both the plugin and the template fallback. On Core builds without embedded plugins, `lib/view.cjs` assigns updates to post batches by date and links only explicit overviews. It builds navigation from the collections and configured destinations. `partial/shell.ejs` composes the rail, dialogs and a replaceable `main` region. The feed, archive and reader have separate partials. `lib/colors.cjs` resolves page and site colors independently from the scheme and emits static light and dark roles. `lib/tones.js` supplies the same Explo and Material schemes to the build and the browser. Bun bundles fonts and browser modules. SVG artwork and notices live under `assets/`.
+`lib/view.cjs` builds navigation from the collections and configured destinations. `partial/shell.ejs` composes the rail, dialogs and a replaceable `main` region. The feed, archive and reader have separate partials. `lib/colors.cjs` resolves page and site colors independently from the scheme and emits static light and dark roles. `lib/tones.js` supplies the same Explo and Material schemes to the build and the browser. Bun bundles fonts and browser modules. SVG artwork and notices live under `assets/`.
 
-`lib/covers.cjs` supplies one cover URL for the feed, article header and sharing metadata. It uses the public path from Ngwg-files when available. For plugin builds that leave relative paths in front matter, it resolves mirrored assets from the Markdown directory. An index of original and rewritten inline references handles images shared with article bodies. The index is built on demand and scoped to one site build. `lib/srcset.js` applies the site base path to responsive images during rendering and fragment loading.
+Ngwg-files resolves local `cover` and `image` fields during Markdown parsing. `lib/urls.cjs` uses `filesUrl()` to apply the deployment prefix to published paths. It processes root-relative links, images, posters and `srcset` candidates before segmentation. Feed cards, article headers and sharing metadata use the same cover.
 
 ## Navigation and page lifetime
 
@@ -35,9 +35,11 @@ Core applies publication rules before the embedded `plugins/content` helper runs
 
 ## Incremental content
 
-`partial/cards.ejs` renders each batch once. The plugin saves continuation fragments as `/page/N/cards.html` alongside complete pages for script-free navigation. `src/feed.js` observes the end of the feed and fetches the fragment or full page selected by `data-next`. Landscape assigns the next card to the shortest row. Portrait uses intrinsic card heights in a grid. History stores the batch, scroll position, filters, order and view. Restoration waits for the required batches. `src/reader.js` fetches groups of up to four article fragments in order before enhancing code, tabs, diagrams, images and headings. The reader moves Markdown tab contents into `@m3e/web` secondary tab panels and synchronizes matching group and tab IDs. Both loaders use the status and retry controls in `src/ui.js`.
+The helper supplies `deployTasks` for `/page/N/cards.html`, complete continuation pages beyond Core’s article pagination and the search catalog. Core checks output conflicts and publishes the tasks in the site transaction. Both HTML layouts use `partial/cards.ejs`. The continuation routes stay outside the page collection. `src/feed.js` fetches card fragments as the reader approaches the end. Landscape places cards in the shortest row. Portrait uses intrinsic card heights. History restores batches, filters, ordering, layout and scroll position. Script-free links lead to complete HTML pages.
 
-`src/search.js` reads `assets/explo-catalog.json` or the archive catalog in template-only builds. It merges optional Ngwg-ext-search text by URL, keeping the theme's visibility rules and content labels.
+The helper requests segmentation for regular reader pages through `filesRequestSegments()`. Ngwg-files handles posts directly. `partial/reader.ejs` reads the ordered URLs with `filesSegments()` and includes the remaining text in `<noscript>`. PJAX removes these fallback nodes before mounting a page. `src/reader.js` fetches up to four fragments concurrently and inserts them in order before enhancing headings, code, tabs, diagrams and images. Both loaders use `src/ui.js` for loading and retry controls.
+
+`src/search.js` reads `assets/explo-catalog.json`. It merges optional Ngwg-ext-search text by URL, retaining the public catalog’s visibility rules and content labels.
 
 ## Demo build
 

@@ -43,9 +43,9 @@ theme:
       limit: 12
 ```
 
-支持 `plugins.embedded` 的 Core 要求站点显式设置 `theme.explo.trusted: true`。请先审阅[内嵌内容插件](plugins/content/index.js)。信任主题会允许其构建代码运行并获得自定义事件权限。Core 在站点插件之前加载主题内的 `explo-content`，请勿在站点的 `plugins` 中重复声明。
+Explo 要求站点显式设置 `theme.explo.trusted: true`。请先审阅[内嵌内容插件](plugins/content/index.js)。信任主题会允许其构建代码运行并获得自定义事件权限。Core 在站点插件之前加载主题内的 `explo-content`，请勿在站点的 `plugins` 中重复声明。
 
-未提供内嵌插件机制的 Core（包括示例锁定的 `8a108e8`）使用模板兼容模式。此模式需要为文档分类编写概览源页面，首页按博文数分批，续载时读取完整页面。建议将文档放在 `_posts/` 之外，避免进入博客订阅源。把未发布页面放入 `source/` 前，请确认 Core 支持普通页面的草稿和定时发布规则。
+Core 需要支持辅助插件提交部署任务，Ngwg-files 需要提供页面分段和发布地址辅助函数。示例站锁定 Core `1eb6dbd` 和 files `a4db375`。多个版本均标记为 `0.3.0`，请在锁文件中核对具体提交。
 
 在站点根目录运行 `ngwg install` 安装组件。使用 `ngwg dev` 预览，使用 `ngwg build` 生成静态站点。默认输出目录为 `public/`。如需固定主题和插件版本，运行 `ngwg lock` 并将站点的 `ngwg.lock` 纳入版本控制。
 
@@ -75,7 +75,7 @@ category: 入门
 
 文档侧栏和分类 Chip 指向同一个概览页。没有可用路由时，Chip 显示为静态文字。文档分类与同名博客分类独立。内容插件在生成路由和订阅源之前，把 `_posts/` 中的文档归入页面集合，保留原有访问地址。博客计数、标签、分类、前后篇、RSS 和 Atom 均排除这些文档。
 
-首页信息流混排文章和动态，选择“动态”即可只看动态。栏目目录决定访问地址，可自行命名或沿用已有目录。`layout: dynamic` 是 `layout: updates` 的别名。
+首页信息流混排文章和动态，选择“动态”即可只看动态。`layout: updates` 栏目首页所在的目录决定栏目地址。
 
 每条动态与栏目首页放在同一目录。例如将下面这条动态保存到 `source/updates/2026-06-16-lake.md`。
 
@@ -94,7 +94,11 @@ location: 北岸
 
 相对路径从 Markdown 文件所在的目录开始计算。例如对 `source/_posts/trips/lake.md`，`cover: lake.jpg` 指向 `source/_posts/trips/lake.jpg`，`cover: ../images/lake.svg` 指向 `source/_posts/images/lake.svg`。本地文件须位于 `source_dir` 内。站点路径以 `/` 开头，例如 `/images/lake.jpg`。Explo 为本地地址添加 `baseurl`，也支持完整的 HTTPS 地址。可参考[示例博文](demo/source/_posts/2026-06-18-expressive.md)。
 
-`hidden: true` 从公开列表、导航和搜索中隐藏内容，文章直链仍可阅读。`disable_adjacent: true` 隐藏相邻篇目链接。正文的二、三级标题生成目录。阅读页支持代码复制、图片放大、联动的次级选项卡、提示块、Mermaid 和公式。方向键移动选项卡焦点，回车或空格选中。公式可在文首设置 `tex: true`，详见 [Markdown 示例](demo/source/docs/markdown.md)。复制功能需要剪贴板权限。
+`hidden: true` 从公开列表、导航和 Explo 搜索框中隐藏内容，页面直链仍可访问。`disable_adjacent: true` 隐藏相邻篇目链接。
+
+Ngwg-files 在块级元素之间切分长博文、文档和普通页面。`plugins.files.option.segment_threshold` 设置触发分段的 HTML 长度，默认 8000 字符。`plugins.files.option.chunk_size` 设置片段目标长度，默认 4000 字符，负值关闭全站分段。单页可在文首设置 `no_segment: true` 保持完整。禁用 JavaScript 时仍可阅读全文。
+
+正文的二、三级标题生成目录。阅读页支持代码复制、图片放大、联动的次级选项卡、提示块、Mermaid 和公式。方向键移动选项卡焦点，回车或空格选中。公式可在文首设置 `tex: true`，详见 [Markdown 示例](demo/source/docs/markdown.md)。复制功能需要剪贴板权限。
 
 ## 配置侧栏
 
@@ -202,7 +206,7 @@ hero:
 
 ## 搜索与发布
 
-按 Ctrl+K 或 Cmd+K 打开搜索。内容插件将公开内容的标题、标签、分类、描述及每条约 1800 字符正文写入 `assets/explo-catalog.json`。未加载内嵌插件时，主题从归档页读取搜索目录。没有可选搜索索引时，目录仍可独立使用。
+按 Ctrl+K 或 Cmd+K 打开搜索。内容插件生成 `assets/explo-catalog.json`，包含公开内容的标题、类型、标签、分类、描述及每条约 1800 字符正文。设置 `theme.explo.search.enabled: false` 可关闭搜索框和目录生成。
 
 Explo 推荐两个可选插件。按需将对应条目写入站点 `ngwg.yaml` 的 `plugins` 下，依次运行 `ngwg install` 和 `ngwg build`。
 
@@ -213,7 +217,9 @@ plugins:
 ```
 
 - `seo` 根据配置提供页面元数据、订阅源和站点地图。
-- `search` 按 URL 为目录补充正文，支持普通页面索引的 Ngwg-ext-search 也会收录文档和动态。`plugins.search.option.contentLength` 控制每条索引收录的正文长度。主题自动读取插件提供的索引路径，包括通过 `plugins.search.option.indexPath` 自定义的路径。可用 `theme.explo.search.index` 手动覆盖。站内路径会自动加上部署前缀。
+- `search` 按公开目录中的 URL 补充正文，覆盖文章、文档和动态。`plugins.search.option.contentLength` 控制每条索引的正文长度。主题自动读取插件提供的 `plugins.search.option.indexPath`，也可用 `theme.explo.search.index` 覆盖。索引不可用时仍可搜索主题目录。
+
+`plugins.search.option.index_hidden: true` 会把隐藏文章和页面写入可下载的 JSON 索引。Explo 搜索框只显示公开目录中的条目。`plugins.seo.option.index_hidden: true` 会让站点地图包含隐藏地址。两项默认均为 `false`。隐藏地址仍可公开访问。
 
 `license.name` 和 `license.url` 指定文章许可，单篇可用字符串或对象覆盖 `license`。使用 Giscus 时启用仓库 Discussions 并安装 Giscus，在 `comments` 下填写公开的 `repo`、`repoId`、`category` 和 `categoryId`。读者主动加载评论时才连接外部服务。单页设置 `comments: false` 可禁用评论。
 
