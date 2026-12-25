@@ -3,6 +3,10 @@ version: 0.4.0
 pjax: true
 engines:
   ngwg: ">=0.3.0 <0.4.0"
+plugins:
+  optional:
+    seo: https://github.com/Ngwgers/Ngwg-ext-seo.git
+    search: https://github.com/Ngwgers/Ngwg-ext-search.git
 description: "An expressive documentation and blog theme for Ngwg"
 default_language: en_US
 per_page: 6

@@ -105,7 +105,18 @@ navigation:
 
 ## 搜索与发布
 
-Ctrl 或 Cmd 加 K 打开搜索。归档目录包含公开内容的标题、标签、分类、描述与约 1800 字符正文。启用 Ngwg-ext-search 后，`search.index` 可填写插件的 `indexPath`，例如 `search-index.json`。Ngwg-ext-seo 根据配置生成元数据、订阅源和站点地图。
+按 Ctrl+K 或 Cmd+K 打开搜索。归档目录包含公开内容的标题、标签、分类、描述与约 1800 字符正文。未启用搜索插件或额外索引加载失败时，仍可使用归档目录搜索。
+
+Explo 推荐两个可选插件。按需将对应条目写入站点 `ngwg.yaml` 的 `plugins` 下，依次运行 `ngwg install` 和 `ngwg build`。
+
+```yaml
+plugins:
+  seo: {}
+  search: {}
+```
+
+- `seo` 根据配置提供页面元数据、订阅源和站点地图。
+- `search` 为归档目录补充文章正文。主题自动读取插件提供的索引路径，包括通过 `plugins.search.option.indexPath` 自定义的路径。可用 `theme.explo.search.index` 手动覆盖。站内路径会自动加上部署前缀。
 
 `license.name` 和 `license.url` 指定文章许可，单篇可用字符串或对象覆盖 `license`。使用 Giscus 时启用仓库 Discussions 并安装 Giscus，在 `comments` 下填写公开的 `repo`、`repoId`、`category` 和 `categoryId`。读者主动加载评论时才连接外部服务。单页设置 `comments: false` 可禁用评论。
 

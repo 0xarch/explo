@@ -11,8 +11,11 @@
     <% for (const n of [16,18,20,22]) { %><button value="<%= n %>"><%= n %>px</button><% } %>
   </div>
 </dialog>
-<% if (theme.search.enabled) { %>
-<dialog id="search" aria-label="<%= t.search %>" data-index="<%= theme.search.index ? url(theme.search.index) : '' %>" data-limit="<%= theme.search.limit %>">
+<% if (theme.search.enabled) {
+  const search = site.extra.search;
+  const index = theme.search.index || (search?.schema === 'ngwg-ext-search-v1' && search.indexPath);
+%>
+<dialog id="search" aria-label="<%= t.search %>" data-index="<%= index ? url(index) : '' %>" data-limit="<%= theme.search.limit %>">
   <div class="line"><%- icon("search") %><input autofocus type="search" aria-label="<%= t.search %>" placeholder="<%= t.placeholder %>"><%- close %></div>
   <div id="results" aria-live="polite"></div>
 </dialog>

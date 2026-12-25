@@ -9,8 +9,6 @@ theme:
   explo:
     per_page: 2
     github: https://github.com/0xarch/explo
-    search:
-      index: search-index.json
 themes:
   explo: ../
 plugins:
@@ -18,10 +16,8 @@ plugins:
     url: https://github.com/Ngwgers/Ngwg-files.git
   feature:
     url: https://github.com/Ngwgers/Ngwg-feature.git
-  search:
-    url: https://github.com/Ngwgers/Ngwg-ext-search.git
+  search: {}
   seo:
-    url: https://github.com/Ngwgers/Ngwg-ext-seo.git
     option:
       generateRSS: true
       generateSitemap: true

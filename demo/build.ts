@@ -17,7 +17,9 @@ if (process.argv.includes("--dev")) {
     const absolute = (value: string) => value.startsWith(".") ? resolve(rootDir, value) : value;
     config.source_dir = resolve(rootDir, config.source_dir);
     config.themes.explo = absolute(config.themes.explo);
-    for (const plugin of Object.values(config.plugins) as { url:string }[]) plugin.url = absolute(plugin.url);
+    for (const plugin of Object.values(config.plugins) as { url?:string }[]) {
+      if (plugin.url) plugin.url = absolute(plugin.url);
+    }
     writeFileSync(join(preview, "ngwg.yaml"), Bun.YAML.stringify(config));
   };
   sync();

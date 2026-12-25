@@ -107,7 +107,18 @@ Set `hero.title`, `hero.description` and `hero.image` to override the heading, d
 
 ## Search and publishing
 
-Ctrl or Cmd plus K opens search. The archive catalog includes public titles, tags, categories, descriptions and up to about 1800 characters of text. To supplement it with Ngwg-ext-search, set `search.index` to the plugin's `indexPath`, such as `search-index.json`. Ngwg-ext-seo supplies metadata, feeds and the sitemap according to its options.
+Ctrl+K or Cmd+K opens search. The archive catalog includes public titles, tags, categories, descriptions and up to about 1800 characters of text. It works on its own and stays available if the additional index cannot be loaded.
+
+Explo declares two optional plugins. To enable either, add its entry under `plugins` in the site's `ngwg.yaml` and run `ngwg install` followed by `ngwg build`.
+
+```yaml
+plugins:
+  seo: {}
+  search: {}
+```
+
+- `seo` supplies page metadata, feeds and the sitemap according to its options.
+- `search` supplements the archive catalog with post text. Explo reads the index path from the plugin, including a custom `plugins.search.option.indexPath`. Set `theme.explo.search.index` to override that path. The site deployment prefix applies to local paths.
 
 Set `license.name` and `license.url` for posts. Override `license` with a string or object in front matter. To enable Giscus, configure Discussions and Giscus on the repository and fill the public `repo`, `repoId`, `category` and `categoryId` fields under `comments`. Readers initiate the external connection when they load comments. Set `comments: false` to opt out on a page.
 
