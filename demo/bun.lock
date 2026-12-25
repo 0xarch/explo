@@ -6,13 +6,13 @@
       "name": "explo-demo",
       "dependencies": {
         "ngwg-cli": "github:Ngwgers/Ngwg-cli#1214e8080880918d571dbdfeff2193a00a1dcfca",
-        "ngwg-core": "github:Ngwgers/Ngwg-core#8a108e8f35d53334bcacaddc7a3f9b72eb215595",
+        "ngwg-core": "github:Ngwgers/Ngwg-core#1eb6dbd8bd143dc23feb07e16764960a41f1e845",
       },
     },
   },
   "packages": {
     "ngwg-cli": ["Ngwg-cli@github:Ngwgers/Ngwg-cli#1214e80", {}, "Ngwgers-Ngwg-cli-1214e80", "sha512-pHH/caYeTpnTZS5Lz6PB+e5uNbO5ex3f1ROBK20n00W7JnXe5B8gZdxPaYHl3secsiRmzjYHfTFCeqCsTg3jug=="],
 
-    "ngwg-core": ["ngwg-core@github:Ngwgers/Ngwg-core#8a108e8", {}, "Ngwgers-Ngwg-core-8a108e8", "sha512-4fe0LKU2HL8Hd9KaveZBIQGG4ivO0P5gf+3x5RpKbAi/Y/E8nKffcx0W8slmcelIl2qe3+rKe4hB0ZRtx+RyhA=="],
+    "ngwg-core": ["ngwg-core@github:Ngwgers/Ngwg-core#1eb6dbd", {}, "Ngwgers-Ngwg-core-1eb6dbd", "sha512-IR8k0pWhWxZ+CxgFPVUzJ4IRVcufEEhwZ8akSopCxvHClnOlII7LyQbUFyiT5Y3aCYWTQ6wG2Ti/y58/qg0AyQ=="],
   }
 }

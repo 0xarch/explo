@@ -4,7 +4,7 @@
   "plugins": {
     "files": {
       "url": "https://github.com/Ngwgers/Ngwg-files.git",
-      "commit": "67944fe614715f1bd42706ae992d70acde9ccfbb",
+      "commit": "a4db375adfaaa26e58a0792852eaa6c9c0bd6e4f",
       "version": "0.3.0"
     },
     "feature": {
@@ -14,12 +14,12 @@
     },
     "search": {
       "url": "https://github.com/Ngwgers/Ngwg-ext-search.git",
-      "commit": "dff20c7a5fa49cf22d1098788d731588f46073c8",
+      "commit": "85049b07b31e9d3a699746f246af13ad8cbc653d",
       "version": "0.1.0"
     },
     "seo": {
       "url": "https://github.com/Ngwgers/Ngwg-ext-seo.git",
-      "commit": "fc28490b63a77dc1c2788d5be7e280603b6d1f9e",
+      "commit": "f009e1560a1bfb98f5b085a666f0c2134bfb7b25",
       "version": "0.3.0"
     }
   },
