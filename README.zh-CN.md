@@ -1,6 +1,6 @@
 # Explo
 
-[English](README.md) · [部署与配置](GUIDE.zh-CN.md) · [架构](STRUCTURES.zh-CN.md)
+[English](README.md) / [部署与配置](GUIDE.zh-CN.md) / [架构](STRUCTURES.zh-CN.md)
 
 Explo 是一款采用 Material Design 3 Expressive 的 [Ngwg](https://github.com/Ngwgers) 静态主题。你可以单独发布文档或博客，也可以把两者放在同一个站点。界面支持简体中文和英文。
 

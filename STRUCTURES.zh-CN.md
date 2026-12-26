@@ -1,6 +1,6 @@
 # Explo 架构
 
-[English](STRUCTURES.md) · [部署与配置](GUIDE.zh-CN.md)
+[English](STRUCTURES.md) / [部署与配置](GUIDE.zh-CN.md)
 
 Explo 为 Ngwg 0.3 生成静态站点。每个页面都有独立的 HTML 文件。`demo/` 提供示例站配置和 Markdown 内容。
 

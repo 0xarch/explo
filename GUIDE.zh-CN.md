@@ -1,6 +1,6 @@
 # Explo 部署与配置
 
-[English](GUIDE.md) · [项目首页](README.zh-CN.md) · [架构](STRUCTURES.zh-CN.md)
+[English](GUIDE.md) / [README](README.zh-CN.md) / [架构](STRUCTURES.zh-CN.md)
 
 ## 运行示例站
 
@@ -13,15 +13,13 @@ bun install --frozen-lockfile
 bun run dev
 ```
 
-打开[本地预览](http://127.0.0.1:4610/)，修改 `demo/source/` 下的 Markdown 或当前仓库中的主题文件。按 Ctrl+C 停止预览。`bun run build` 将静态站点写入 `demo/public/`。
-
-示例的 `themes.explo` 指向仓库根目录。Bun 根据 `demo/package.json` 和 `demo/bun.lock` 安装 Ngwg Core 和 CLI，CLI 按 `demo/ngwg.lock` 下载四个插件到 `demo/.ngwg/plugins/`。
-
-示例默认使用锁定的 Core。测试本地 Core 时，运行 `bun run build` 或 `bun run dev` 前将 `NGWG_CORE` 指向其仓库目录。示例站插件仍按锁文件加载。
+打开[本地预览](http://127.0.0.1:4610/)，修改 `demo/source/` 下的 Markdown 或当前仓库中的主题文件。
+按 Ctrl+C 停止预览。
+`bun run build` 将静态站点写入 `demo/public/`。
 
 ## 接入已有站点
 
-使用 [Ngwg CLI](https://github.com/Ngwgers/Ngwg-cli) 0.3.x 及默认的 `files` 和 `feature` 插件。将下列设置合入站点的 `ngwg.yaml`，使用 `theme` 选择主题，在 `themes` 中声明来源。完整默认值见 [theme.yaml](theme.yaml)。界面语言可选 `zh_CN` 或 `en_US`。
+使用 [Ngwg CLI](https://github.com/Ngwgers/Ngwg-cli) ≥ 0.3.0 及默认的 `files` 和 `feature` 插件。将下列设置合入站点的 `ngwg.yaml`，使用 `theme` 选择主题，在 `themes` 中声明来源。完整默认值见 [theme.yaml](theme.yaml)。界面语言可选 `zh_CN` 或 `en_US`。
 
 ```yaml
 language: zh_CN
@@ -42,10 +40,6 @@ theme:
       enabled: true
       limit: 12
 ```
-
-Explo 要求站点显式设置 `theme.explo.trusted: true`。请先审阅[内嵌内容插件](plugins/content/index.js)。信任主题会允许其构建代码运行并获得自定义事件权限。Core 在站点插件之前加载主题内的 `explo-content`，请勿在站点的 `plugins` 中重复声明。
-
-Core 需要支持辅助插件提交部署任务，Ngwg-files 需要提供页面分段和发布地址辅助函数。多个构建均标记为 `0.3.0`，请在 [demo/package.json](demo/package.json) 和 [demo/ngwg.lock](demo/ngwg.lock) 中分别核对示例站使用的 Core 和 files 提交。
 
 在站点根目录运行 `ngwg install` 安装组件。使用 `ngwg dev` 预览，使用 `ngwg build` 生成静态站点。默认输出目录为 `public/`。如需固定主题和插件版本，运行 `ngwg lock` 并将站点的 `ngwg.lock` 纳入版本控制。
 
@@ -73,8 +67,6 @@ category: 入门
 从安装和配置开始。
 ```
 
-文档侧栏和分类 Chip 指向同一个概览页。没有可用路由时，Chip 显示为静态文字。文档分类与同名博客分类独立。内容插件在生成路由和订阅源之前，把 `_posts/` 中的文档归入页面集合，保留原有访问地址。博客计数、标签、分类、前后篇、RSS 和 Atom 均排除这些文档。
-
 首页信息流混排文章和动态，选择“动态”即可只看动态。`layout: updates` 栏目首页所在的目录决定栏目地址。
 
 每条动态与栏目首页放在同一目录。例如将下面这条动态保存到 `source/updates/2026-06-16-lake.md`。
@@ -90,7 +82,7 @@ location: 北岸
 
 保留 `/`、`/page/` 和 `/archives/` 给生成器。`per_page` 控制每批博文和动态的合计条数，也适用于只有动态的站点。置顶项优先，组内按时间倒序排列，时间相同的博文排在动态前。批次大小不限制总条数。横屏时卡片沿多行向右延伸。可在卡片上滚动鼠标滚轮、横向滑动或使用方向按钮浏览。滚到两端后，继续向外滚动滚轮即可上下浏览页面。竖屏时沿页面向下浏览。列表视图始终纵向排列。接近末尾时自动续载，首页地址保持不变。用相连的按钮选择全部、文章或动态，以及最新优先或最早优先。筛选和排序作用于完整内容，必要时读取剩余批次。侧栏的分类入口可浏览各分类。独立博客页也可用分类芯片筛选，再次点击同一项取消筛选。浏览器返回时恢复筛选、布局与阅读位置。关闭 JavaScript 时可用“加载更多”链接。
 
-博文在文首设置 `cover` 后，信息流卡片和文章页头使用同一张图。未填 `cover` 时读取 `image`。宽屏下，日期、标题和简介位于头图左侧，窄屏下头图放在标题区下方。无头图的文章使用紧凑标题。
+博文若在文首设置 `cover` 或 `image` ，将在信息流卡片和文章页头展示对应图片。
 
 相对路径从 Markdown 文件所在的目录开始计算。例如对 `source/_posts/trips/lake.md`，`cover: lake.jpg` 指向 `source/_posts/trips/lake.jpg`，`cover: ../images/lake.svg` 指向 `source/_posts/images/lake.svg`。本地文件须位于 `source_dir` 内。站点路径以 `/` 开头，例如 `/images/lake.jpg`。Explo 为本地地址添加 `baseurl`，也支持完整的 HTTPS 地址。可参考[示例博文](demo/source/_posts/2026-06-18-expressive.md)。
 
@@ -125,9 +117,22 @@ navigation:
 - 归档展开当前文章所属年份，其他页面优先展开今年，没有当年文章时展开最近年份。展开年份、分类或标签可查看组内全部公开文章。点击分类或标签名可直接打开对应的列表页。
 - 首页续载与分段正文共用加载状态。请求超过 200 毫秒才显示指示器，减少动态效果时保留文字。请求失败可原地重试。切页取消未完成的请求。
 
+## 页面过渡
+
+主题支持使用 `pjax` 选项控制使用 PJAX 动态加载。默认开启。
+
+```yaml
+pjax: true
+```
+
+外链、下载、页内锚点和带 `data-no-pjax` 的链接由浏览器处理。
+含可执行正文脚本的页面整页加载。需要逐页执行全局脚本时设置 `pjax: false`。
+
 ## 外观与导航过渡
 
 点击月亮切到深色，点击太阳切到浅色。选中与系统一致的配色时恢复自动跟随，系统配色变化也会清除手动覆盖。`appearance.mode` 可设置为 `system`、`light` 或 `dark`，用于首次访问。
+
+`<color>` 指 MD3 颜色类型，如 `primary` `primary_container` `secondary` `secondary_container` `tertiary` `tertiary_container` `surface` `outline`。
 
 ### 选择颜色来源和配色方案
 
@@ -143,7 +148,7 @@ hero:
 
 | `color` | 颜色来源 |
 | --- | --- |
-| `auto` | 阅读博文时优先从头图 `cover` 取色，未填写时读取 `image`。头图缺失或无法取色时使用首页主图。其他页面使用首页主图 |
+| `auto` | 阅读博文时优先从头图 `cover` 或 `image` 取色。头图缺失或无法取色时使用首页主图。其他页面使用首页主图 |
 | `hero` | 全站使用 `hero.image`，跳过博文头图。`hero.image` 留空时使用主题内置的风景插图 |
 | `"#006c51"` 或 `"#063"` | 固定颜色。须加引号，避免 YAML 将 `#` 识别为注释 |
 | `iris`（默认）、`ocean`、`forest`、`rose`、`amber` | 预设种子色依次为 `#625886`、`#005eb9`、`#006c51`、`#ab295c`、`#925000` |
@@ -165,7 +170,7 @@ hero:
 
 九种 Material 方案使用 Material Color Utilities 的标准对比度。方案名忽略大小写、空格、连字符和下划线，例如 `tonal-spot` 对应 `TonalSpot`。
 
-### 页面设置与读者偏好
+### 页面设置
 
 可在 Markdown 页头单独指定 `color` 或 `scheme`。省略或无效的字段继承站点对应的设置。下面这篇文章使用自己的头图和 `Vibrant` 方案。
 
@@ -181,7 +186,7 @@ appearance:
 
 外观面板横屏时在按钮旁打开，竖屏时居中。点击色块选择预设色，点击取色器跟随首页主图，选择“自动取色”优先使用文章头图，选择“自定义”指定颜色。展开“配色方案”可以单独切换方案。两项设置各自按读者手动选择、当前页面、站点配置的顺序生效。浏览器在当前设备保存选择。“恢复默认”清除这两项手动选择并恢复当前页面的配色，保留字号与深浅色偏好。
 
-### 首页和导航
+### 首页
 
 `hero.title`、`hero.description` 和 `hero.image` 覆盖标题、简介和插图。宽屏插图按容器裁切，主体宜居中。`github`、`announcement` 和 `footer` 指定仓库、公告与页脚。`docs.edit` 填写指向源目录且以斜杠结尾的编辑地址。
 
@@ -194,15 +199,29 @@ hero:
     icon: calendar-month-outline
     text: 浏览归档
     url: /archives/
-    color: secondary-container
+    color: <color>
 ```
 
 - `enabled: false` 隐藏该按钮，保留文章和动态计数。
 - `url` 接受站内路径、HTTP 或 HTTPS 地址以及 `"#feed"` 等页面锚点。留空时指向首篇公开文档。未指定地址且没有文档时，按钮隐藏。
 - `text` 留空时使用当前语言的“开始阅读”。`icon` 使用 Material Symbols 名称，默认为 `auto-stories-outline`，填 `""` 可隐藏图标。
-- `color` 默认为 `outline`（描边）。填充配色可选 `surface`、`primary`、`secondary`、`tertiary`、`primary-container`、`secondary-container` 或 `tertiary-container`。背景与文字颜色随调色板和亮暗模式一起切换。
 
-`pjax` 默认开启。站内 HTML 导航替换主内容并保留侧栏和外观。支持 View Transitions 的浏览器使用原生过渡，其他浏览器使用 CSS 入场动画。系统开启减少动态效果时跳过动画。外链、下载、页内锚点和带 `data-no-pjax` 的链接由浏览器处理。含可执行正文脚本的页面整页加载。需要逐页执行全局脚本时设置 `pjax: false`。
+### 文章高亮
+
+通过设置 `tint: <color>` 使文章在首页以对应的颜色高亮显示。
+
+全局设置：
+
+```yaml
+highlight:
+  type: all # type: post | type : update
+  tint:
+    - <color>
+    - ...
+```
+
+- `highlight.type` 指定应用在哪些类型的卡片中。
+- `highlight.tint` 数组按顺序将着色分配给经 `highlight.type` 过滤后的卡片。
 
 ## 搜索与发布
 
@@ -217,12 +236,17 @@ plugins:
 ```
 
 - `seo` 根据配置提供页面元数据、订阅源和站点地图。
-- `search` 按公开目录中的 URL 补充正文，覆盖文章、文档和动态。`plugins.search.option.contentLength` 控制每条索引的正文长度。主题自动读取插件提供的 `plugins.search.option.indexPath`，也可用 `theme.explo.search.index` 覆盖。索引不可用时仍可搜索主题目录。
-
-`plugins.search.option.index_hidden: true` 会把隐藏文章和页面写入可下载的 JSON 索引。Explo 搜索框只显示公开目录中的条目。`plugins.seo.option.index_hidden: true` 会让站点地图包含隐藏地址。两项默认均为 `false`。隐藏地址仍可公开访问。
+- `search` 按公开目录中的 URL 补充正文，覆盖文章、文档和动态。
 
 `license.name` 和 `license.url` 指定文章许可，单篇可用字符串或对象覆盖 `license`。使用 Giscus 时启用仓库 Discussions 并安装 Giscus，在 `comments` 下填写公开的 `repo`、`repoId`、`category` 和 `categoryId`。读者主动加载评论时才连接外部服务。单页设置 `comments: false` 可禁用评论。
 
-发布前更新 `demo/ngwg.yaml` 中的站名、简介、语言、GitHub 和 `url`。`url` 使用站点源地址，`baseurl` 使用 `/` 或 `/guide/` 等发布路径。主题为 Markdown 中以 `/` 开头的站内路径补齐前缀。运行 `bun run build`，上传 `demo/public/` 的全部内容，保留目录结构并启用目录索引。将错误页设为 `404.html`，通过 HTTP 或 HTTPS 访问。
+发布前更新 `demo/ngwg.yaml` 中的站名、简介、语言、GitHub 和 `url`。
+`url` 使用站点源地址，`baseurl` 使用 `/` 或 `/guide/` 等发布路径。
+主题为 Markdown 中以 `/` 开头的站内路径补齐前缀。运行 `bun run build`，上传 `demo/public/` 的全部内容，保留目录结构并启用目录索引。
+将错误页设为 `404.html`，通过 HTTP 或 HTTPS 访问。
+
+## 许可
+
+本主题使用 [人类开放源代码许可证](./LICENSE) 许可。
 
 主题包含原创 SVG 插图。Google Sans Flex、Material Symbols、Lit 和 @m3e/web 的许可文件位于 `assets/licenses/`。
