@@ -18,6 +18,7 @@ plugins:
   feature:
     url: https://github.com/Ngwgers/Ngwg-feature.git
   search: {}
+  license: {}
   seo:
     option:
       generateRSS: true

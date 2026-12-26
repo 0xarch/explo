@@ -227,18 +227,42 @@ highlight:
 
 按 Ctrl+K 或 Cmd+K 打开搜索。内容插件生成 `assets/explo-catalog.json`，包含公开内容的标题、类型、标签、分类、描述及每条约 1800 字符正文。设置 `theme.explo.search.enabled: false` 可关闭搜索框和目录生成。
 
-Explo 推荐两个可选插件。按需将对应条目写入站点 `ngwg.yaml` 的 `plugins` 下，依次运行 `ngwg install` 和 `ngwg build`。
+Explo 推荐三个可选插件。按需将对应条目写入站点 `ngwg.yaml` 的 `plugins` 下，依次运行 `ngwg install` 和 `ngwg build`。
 
 ```yaml
 plugins:
   seo: {}
   search: {}
+  license: {}
 ```
 
 - `seo` 根据配置提供页面元数据、订阅源和站点地图。
 - `search` 按公开目录中的 URL 补充正文，覆盖文章、文档和动态。
+- `license` 为 SPDX 标识符和表达式提供许可全名和参考链接。
 
-`license.name` 和 `license.url` 指定文章许可，单篇可用字符串或对象覆盖 `license`。使用 Giscus 时启用仓库 Discussions 并安装 Giscus，在 `comments` 下填写公开的 `repo`、`repoId`、`category` 和 `categoryId`。读者主动加载评论时才连接外部服务。单页设置 `comments: false` 可禁用评论。
+### 文章许可
+
+在 `ngwg.yaml` 中设置 `theme.explo.license`，可在每篇博文末尾展示许可卡片。留空时隐藏卡片。文档、动态和独立页面不继承文章许可。
+
+```yaml
+theme:
+  explo:
+    license: CC-BY-4.0
+```
+
+在单篇博文的 front matter 中填写 `license: "MIT OR Apache-2.0"` 可覆盖全站设置，填写 `license: false` 可隐藏卡片。卡片保留原始声明，包括 `AND`、`OR` 和 `WITH`。启用 `license` 插件后，卡片还会列出已识别的许可全名，并在有地址时提供条款链接。
+
+自定义条款可在上述任一位置填写名称及可选的链接，无需启用插件。
+
+```yaml
+license:
+  name: 本站转载条款
+  url: /terms/
+```
+
+### 评论与部署
+
+使用 Giscus 时启用仓库 Discussions 并安装 Giscus，在 `comments` 下填写公开的 `repo`、`repoId`、`category` 和 `categoryId`。读者主动加载评论时才连接外部服务。单页设置 `comments: false` 可禁用评论。
 
 发布前更新 `demo/ngwg.yaml` 中的站名、简介、语言、GitHub 和 `url`。
 `url` 使用站点源地址，`baseurl` 使用 `/` 或 `/guide/` 等发布路径。

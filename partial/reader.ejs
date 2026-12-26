@@ -4,8 +4,6 @@ const sequence = doc ? chapters : posts;
 const index = page.meta.disable_adjacent ? -1 : sequence.findIndex(p => p.url === page.url);
 const neighbors = index < 0 ? [] : [sequence[index-1],sequence[index+1]];
 const comments = theme.comments;
-const license = page.meta.license ?? theme.license;
-const licenseName = typeof license === "string" ? license : license?.name;
 const segments = h.filesSegments(page.url).map(url);
 const first = segments.length ? page.html.replace(/<div class="post-seg-end"[^>]*><\/div>$/,"") : page.html || "";
 const html = first.replace(/^\s*<h1[^>]*>(.*?)<\/h1>/i, (all,text) => text.replace(/<[^>]*>/g,"") === heading ? "" : all); %>
@@ -72,11 +70,9 @@ const html = first.replace(/^\s*<h1[^>]*>(.*?)<\/h1>/i, (all,text) => text.repla
         <% } %>
       <% }} %>
     </div><% } %>
+    <% if (post) { %><%- partial("license", { license:page.meta.license ?? theme.license }) %><% } %>
     <div class="line info">
       <% if (page.meta.updated) { %><span><%= t.updated %> <%= date(page.meta.updated) %></span><% } %>
-      <% if (post && licenseName) { if (license.url) { %>
-        <a href="<%= url(license.url) %>" rel="license"><%= licenseName %><%- icon("arrow-outward") %></a>
-      <% } else { %><span><%= licenseName %></span><% }} %>
       <% if (doc && page.relPath && theme.docs.edit) { %><a href="<%= url(theme.docs.edit + page.relPath) %>"><%- icon("edit-outline") %><%= t.edit %></a><% } %>
     </div>
     <nav class="neighbors">

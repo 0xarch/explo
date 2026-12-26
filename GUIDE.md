@@ -227,18 +227,42 @@ highlight:
 
 Ctrl+K or Cmd+K opens search. The content plugin supplies `assets/explo-catalog.json` with public titles, content types, tags, categories, descriptions and up to about 1800 characters of text per entry. Set `theme.explo.search.enabled: false` to omit the dialog and catalog.
 
-Explo recommends two optional plugins. To enable either, add its entry under `plugins` in the site's `ngwg.yaml` and run `ngwg install` followed by `ngwg build`.
+Explo recommends three optional plugins. To enable a plugin, add its entry under `plugins` in the site's `ngwg.yaml` and run `ngwg install` followed by `ngwg build`.
 
 ```yaml
 plugins:
   seo: {}
   search: {}
+  license: {}
 ```
 
 - `seo` supplies page metadata, feeds and the sitemap according to its options.
 - `search` adds body text for matching public URLs, covering posts, chapters and updates.
+- `license` supplies full license names and reference links for SPDX identifiers and expressions.
 
-Set `license.name` and `license.url` for posts. Override `license` with a string or object in front matter. To enable Giscus, configure Discussions and Giscus on the repository and fill the public `repo`, `repoId`, `category` and `categoryId` fields under `comments`. Readers initiate the external connection when they load comments. Set `comments: false` to opt out on a page.
+### Article licenses
+
+Set `theme.explo.license` in `ngwg.yaml` to display a license card below each post. Leave it empty to omit the card. Chapters, updates and standalone pages do not inherit the post license.
+
+```yaml
+theme:
+  explo:
+    license: CC-BY-4.0
+```
+
+A post's front matter can override the site setting with `license: "MIT OR Apache-2.0"` or hide the card with `license: false`. The card preserves the declaration, including `AND`, `OR` and `WITH`. With the `license` plugin enabled, the card also lists the recognized licenses and links to their terms when a URL is available.
+
+For custom terms, use a name and an optional URL in either location. This form works independently of the plugin.
+
+```yaml
+license:
+  name: Site reuse policy
+  url: /terms/
+```
+
+### Comments and deployment
+
+To enable Giscus, configure Discussions and Giscus on the repository and fill the public `repo`, `repoId`, `category` and `categoryId` fields under `comments`. Readers initiate the external connection when they load comments. Set `comments: false` to opt out on a page.
 
 Before publishing, update the title, description, language, GitHub link and `url` in `demo/ngwg.yaml`.
 Set `url` to the public origin and `baseurl` to the deployment path, such as `/` or `/guide/`.

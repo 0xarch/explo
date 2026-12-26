@@ -17,6 +17,11 @@
       "commit": "85049b07b31e9d3a699746f246af13ad8cbc653d",
       "version": "0.1.0"
     },
+    "license": {
+      "url": "https://github.com/Ngwgers/Ngwg-ext-license.git",
+      "commit": "aea8ea9352942e3640c2c1bac9d698927f185496",
+      "version": "0.1.0"
+    },
     "seo": {
       "url": "https://github.com/Ngwgers/Ngwg-ext-seo.git",
       "commit": "f009e1560a1bfb98f5b085a666f0c2134bfb7b25",

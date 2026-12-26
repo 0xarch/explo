@@ -1,0 +1,19 @@
+<% const text = value => typeof value === "string" ? value.trim() : "";
+const custom = text(license?.name);
+const declaration = custom || (Array.isArray(license) ? license.map(text).filter(Boolean).join(", ") : text(license));
+if (declaration) {
+  const href = custom && text(license.url) && url(license.url);
+  const references = custom ? [] : h.licenseDetails?.(declaration) || []; %>
+<section class="article-license" aria-labelledby="license-heading">
+  <h2 id="license-heading"><%- icon("license-outline") %><%= t.articleLicense %></h2>
+  <p><% if (href && href !== "#") { %>
+    <a href="<%= href %>" rel="license"><%= declaration %><%- icon("arrow-outward") %></a>
+  <% } else { %><%= declaration %><% } %></p>
+  <% for (const ref of references) {
+    const target = ref.url && url(ref.url);
+    if (target && target !== "#") { %>
+      <a href="<%= target %>"<% if (ref.id === declaration) { %> rel="license"<% } %>><%= ref.name %><%- icon("arrow-outward") %></a>
+    <% } else { %><span><%= ref.name %></span><% } %>
+  <% } %>
+</section>
+<% } %>
