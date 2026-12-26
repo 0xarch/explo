@@ -251,7 +251,11 @@ theme:
     license: CC-BY-4.0
 ```
 
-A post's front matter can override the site setting with `license: "MIT OR Apache-2.0"` or hide the card with `license: false`. The card preserves the declaration, including `AND`, `OR` and `WITH`. With the `license` plugin enabled, the card lists the recognized licenses and exceptions, with links to their terms when available.
+A post's `license` field in front matter overrides the site setting. Use `license: false` to hide the card for that post.
+
+- `license: UNLICENSED` displays the declaration and a localized notice that the author reserves all rights and grants no license. This works without the `license` plugin.
+- `license: Unlicense` identifies The Unlicense. Use this spelling only when publishing under those terms.
+- `license: "MIT OR Apache-2.0"` displays the full expression. The card preserves `AND`, `OR` and `WITH`. The optional `license` plugin adds names and available links for recognized SPDX licenses and exceptions.
 
 For custom terms, use a name and an optional URL in either location. This form works independently of the plugin.
 

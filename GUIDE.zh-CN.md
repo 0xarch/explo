@@ -251,7 +251,11 @@ theme:
     license: CC-BY-4.0
 ```
 
-在单篇博文的 front matter 中填写 `license: "MIT OR Apache-2.0"` 可覆盖全站设置，填写 `license: false` 可隐藏卡片。卡片保留原始声明，包括 `AND`、`OR` 和 `WITH`。启用 `license` 插件后，卡片还会列出已识别的许可及例外条款的全名，并在有地址时提供相应链接。
+单篇博文 front matter 中的 `license` 会覆盖全站设置。填写 `license: false` 可隐藏该篇博文的许可卡片。
+
+- `license: UNLICENSED` 保留原始声明，并按站点语言说明作者保留所有权利、未授予使用许可。此项无需启用 `license` 插件。
+- `license: Unlicense` 指定 The Unlicense，仅在按该许可条款发布文章时使用。
+- `license: "MIT OR Apache-2.0"` 展示完整表达式。卡片保留 `AND`、`OR` 和 `WITH`。启用 `license` 插件后，卡片还会列出已识别的 SPDX 许可和例外条款的全名，并在有地址时提供相应链接。
 
 自定义条款可在上述任一位置填写名称及可选的链接，无需启用插件。
 
