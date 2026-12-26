@@ -250,7 +250,7 @@ theme:
     license: CC-BY-4.0
 ```
 
-A post's front matter can override the site setting with `license: "MIT OR Apache-2.0"` or hide the card with `license: false`. The card preserves the declaration, including `AND`, `OR` and `WITH`. With the `license` plugin enabled, the card also lists the recognized licenses and links to their terms when a URL is available.
+A post's front matter can override the site setting with `license: "MIT OR Apache-2.0"` or hide the card with `license: false`. The card preserves the declaration, including `AND`, `OR` and `WITH`. With the `license` plugin enabled, the card lists the recognized licenses and exceptions, with links to their terms when available.
 
 For custom terms, use a name and an optional URL in either location. This form works independently of the plugin.
 

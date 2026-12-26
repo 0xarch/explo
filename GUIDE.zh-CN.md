@@ -250,7 +250,7 @@ theme:
     license: CC-BY-4.0
 ```
 
-在单篇博文的 front matter 中填写 `license: "MIT OR Apache-2.0"` 可覆盖全站设置，填写 `license: false` 可隐藏卡片。卡片保留原始声明，包括 `AND`、`OR` 和 `WITH`。启用 `license` 插件后，卡片还会列出已识别的许可全名，并在有地址时提供条款链接。
+在单篇博文的 front matter 中填写 `license: "MIT OR Apache-2.0"` 可覆盖全站设置，填写 `license: false` 可隐藏卡片。卡片保留原始声明，包括 `AND`、`OR` 和 `WITH`。启用 `license` 插件后，卡片还会列出已识别的许可及例外条款的全名，并在有地址时提供相应链接。
 
 自定义条款可在上述任一位置填写名称及可选的链接，无需启用插件。
 

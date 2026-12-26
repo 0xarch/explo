@@ -3,7 +3,9 @@ const custom = text(license?.name);
 const declaration = custom || (Array.isArray(license) ? license.map(text).filter(Boolean).join(", ") : text(license));
 if (declaration) {
   const href = custom && text(license.url) && url(license.url);
-  const references = custom ? [] : h.licenseDetails?.(declaration) || []; %>
+  const references = custom || !h.licenseDetails ? [] : [
+    ...h.licenseDetails(declaration), ...h.licenseExceptionDetails(declaration)
+  ]; %>
 <section class="article-license" aria-labelledby="license-heading">
   <h2 id="license-heading"><%- icon("license-outline") %><%= t.articleLicense %></h2>
   <p><% if (href && href !== "#") { %>
