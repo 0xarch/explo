@@ -51,7 +51,11 @@ export function setupPjax(mount,closeMenu,reduced) {
   let transition;
   async function visit(url,pop = false) {
     request?.abort();
-    transition?.skipTransition();
+    if (transition) {
+      // Navigating back before the first frame rejects the skipped animation's ready promise.
+      transition.ready.catch(() => {});
+      transition.skipTransition();
+    }
     request = new AbortController();
     const { signal } = request;
     const destination = pop ? history.state?.explo : undefined;
