@@ -11,9 +11,8 @@ function prepareContent(h,site,path) {
       delete page.meta._prev;
       delete page.meta._next;
     }
-    if (page.kind === "page" && !page.meta.no_segment && [undefined,"page","doc"].includes(page.meta.layout)) {
-      h.filesRequestSegments(page.url);
-    }
+    // The blog introduction is part of the feed and has no reader to load fragments.
+    if (page.meta.layout === "blog") h.filesRequestUnsegmented(page.url);
     return page;
   }
   site.pages = site.pages.map(prepare);
@@ -93,7 +92,7 @@ const helper = {
     for (let current = 2; current <= total; current++) {
       const url = `/page/${current}/`;
       if (claimed.has(url)) throw Error(`Explo feed route ${url} conflicts with a source page`);
-      const context = { site, theme, page:{ pagination:{ current } } };
+      const context = { site, theme, page:{ url, pagination:{ current } } };
       deployTasks.push({ url:url + "cards.html", template:"cards", templateExt:".ejs", context });
       if (current > postBatches) deployTasks.push({ url:url + "index.html", template:"index", templateExt:".ejs", context });
     }

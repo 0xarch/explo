@@ -1,17 +1,24 @@
 <% const seo = site.extra.seo, brand = site.title || "Explo", reading = doc || ["post","page","updates"].includes(kind);
-const colors = require("./lib/colors.cjs")(theme.appearance,page.meta?.appearance); %>
+const { primary } = renderVariant;
+const noindex = page.meta?.noindex || page.meta?.hidden || page.pagination?.current > 1;
+const palette = require("./lib/colors.cjs");
+const siteColors = palette(theme.appearance);
+const colors = page.meta?.appearance ? palette(theme.appearance,page.meta.appearance) : siteColors;
+const overrides = colors.css === siteColors.css ? '' : colors.css;
+const fullLoad = page.htmlSegments?.remaining.some(part => /<script\b/i.test(part)); %>
 <!doctype html>
 <html lang="<%= langAttr %>" data-mode="<%= theme.appearance.mode %>" data-color="<%= colors.color %>" data-scheme="<%= colors.scheme %>">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
   <title><%= heading === brand ? brand : heading + " · " + brand %></title>
-  <% if (page.meta?.noindex || page.meta?.hidden || page.pagination?.current > 1) { %><meta name="robots" content="noindex"><% } %>
+  <% if (noindex || !primary) { %><meta name="robots" content="noindex"<%- noindex ? '' : ' data-variant' %>><% } %>
   <% if (h.seoMeta) { %>
     <%- h.seoMeta({...page, url:path, meta:{ title:heading, ...page.meta }},site) %>
   <% } else { %>
     <meta name="description" content="<%= page.meta?.description || site.description %>">
   <% } %>
+  <% if (primary) { %>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
   <% if (seo?.generateRSS) { %><link rel="alternate" type="application/rss+xml" href="<%= url(seo.rssPath) %>"><% } %>
   <link rel="icon" href="<%= url('/assets/mark.svg') %>">
   <script>
@@ -24,22 +31,28 @@ const colors = require("./lib/colors.cjs")(theme.appearance,page.meta?.appearanc
     } catch {}
   </script>
   <link rel="stylesheet" href="<%= url('/assets/explo.css') %>">
-  <style id="site-colors"><%- colors.css %></style>
-  <style id="live-colors"></style>
+  <style id="site-colors"><%- siteColors.css %></style>
   <noscript><style>
     .bar,#rail,.filters,#share,#comments,.feed-tools { display:none!important }
     body { padding-left:0!important }
     .fallback { display:flex; flex-wrap:wrap; padding:16px; gap:16px }
   </style></noscript>
+  <script type="module" src="<%= url('/assets/explo.js') %>"></script>
+  <% } %>
+  <% if (primary || overrides) { %><style id="page-colors"><%- overrides %></style><% } %>
+  <% if (primary) { %><style id="live-colors"></style><% } %>
   <% if (reading && site.extra.markdown?.tex?.katex) { %>
     <link data-reader rel="stylesheet" href="<%= url('/assets/katex/katex.min.css') %>">
   <% } %>
-  <script type="module" src="<%= url('/assets/explo.js') %>"></script>
 </head>
+<% if (primary) { %>
 <body data-pjax="<%= theme.pjax !== false %>" data-root="<%= url('/') %>" data-hero="<%= url(theme.hero.image || '/assets/inlet.svg') %>" data-strings="<%= JSON.stringify(t) %>">
   <a class="skip pill" href="#main"><%= t.skip %></a>
   <% if (theme.announcement) { %><div class="notice"><%= theme.announcement %></div><% } %>
   <%- partial("navigation", { brand }) %>
+<% } else { %>
+<body data-root="<%= url('/') %>" data-route="<%= url(path) %>" data-navigation="<%= JSON.stringify(selection) %>"<%- fullLoad ? ' data-full-load' : '' %>>
+<% } %>
   <main class="wrap" id="main" tabindex="-1" data-kind="<%= doc ? 'doc' : kind %>" data-color="<%= colors.color %>" data-scheme="<%= colors.scheme %>">
     <% if (reading) { %><div id="progress"></div><% } %>
     <% if (kind === "404") { %>
@@ -52,6 +65,7 @@ const colors = require("./lib/colors.cjs")(theme.appearance,page.meta?.appearanc
       <%- partial("feed") %>
     <% } %>
   </main>
+  <% if (primary) { %>
   <footer class="wrap"><span><%= theme.footer || "© " + new Date().getFullYear() + " " + brand %></span>
     <a href="<%= url('/archives/') %>"><%= t.archive %></a>
     <% if (seo?.generateRSS) { %><a href="<%= url(seo.rssPath) %>"><%- icon("rss-feed") %> RSS</a><% } %>
@@ -62,5 +76,6 @@ const colors = require("./lib/colors.cjs")(theme.appearance,page.meta?.appearanc
   <button id="top" hidden aria-label="<%= t.top %>"><%- icon("keyboard-arrow-up") %></button>
   <div id="toast" role="status"></div>
   <%- partial("dialogs", { colors }) %>
+  <% } %>
 </body>
 </html>

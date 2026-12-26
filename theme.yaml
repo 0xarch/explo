@@ -1,6 +1,12 @@
 name: explo
 version: 0.4.0
 pjax: true
+render_variants:
+  pjax:
+    enabled_if: pjax
+    output: pjax.html
+    exclude_layouts: [cards, "404"]
+    segments: true
 engines:
   ngwg: ">=0.3.0 <0.4.0"
 plugins:

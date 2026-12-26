@@ -88,7 +88,7 @@ Relative paths start in the Markdown file's directory. For `source/_posts/trips/
 
 `hidden: true` keeps a page reachable by URL and excludes it from public listings, navigation and the Explo search dialog. Use `disable_adjacent: true` to hide neighbor links.
 
-Ngwg-files splits long posts, chapters and regular pages at block boundaries. Set `plugins.files.option.segment_threshold` to choose the minimum HTML length and `plugins.files.option.chunk_size` to set the target fragment length. The defaults are 8000 and 4000 characters. A negative chunk size disables segmentation across the site. Set `no_segment: true` in front matter to keep one page whole. Readers without JavaScript receive the full text.
+Direct links and refreshes load the complete article, including when JavaScript is disabled. During PJAX navigation, Ngwg-files can split long articles and chapters at block boundaries. `plugins.files.option.segment_threshold` sets the minimum HTML length and `plugins.files.option.chunk_size` sets the target fragment length. The defaults are 8000 and 4000 characters. A negative chunk size disables segmentation across the site. Use `no_segment: true` in front matter to keep a single page whole during PJAX visits.
 
 Level two and three headings form the outline. The reader supports code copying, image zoom, synchronized secondary tabs, alerts, Mermaid and math. Use the arrow keys to move between tabs and Enter or Space to select one. Use `tex: true` for math. See the [Markdown examples](demo/source/docs/markdown.md). Copying requires clipboard access.
 
@@ -119,14 +119,15 @@ Each custom entry accepts `name`, `url` and an optional Material Symbols `icon`.
 
 ## Page transitions
 
-Use `pjax` to control PJAX loading. It is enabled by default.
+PJAX is enabled by default. Use Ngwg Core and Ngwg-files with support for `render_variants` and output reservations. The example pins compatible revisions in `demo/package.json` and `demo/ngwg.lock`.
 
 ```yaml
 pjax: true
 ```
 
-External links, downloads, in-page anchors and links with `data-no-pjax` use native navigation.
-Pages with executable body scripts load in full. Set `pjax: false` when global scripts need to run on every page visit.
+Deploy the entire output directory, including `pjax.html`, `seg/` and feed batches. A visit to `/posts/example/` from another page fetches `/posts/example/pjax.html` and keeps the public address in the browser, history and shared links. Missing or invalid variants fall back to a full page load.
+
+External links, downloads, in-page anchors and links with `data-no-pjax` use native navigation. Pages with executable body scripts load in full. Set `pjax: false` to use full page loads throughout the site and omit PJAX variants and article fragments. Feed batches remain available.
 
 ## Appearance and navigation transitions
 

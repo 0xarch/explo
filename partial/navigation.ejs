@@ -38,11 +38,10 @@
     <nav class="panel" aria-label="<%= item.name %>" id="panel-<%= item.key %>" inert>
       <div class="line"><button class="return" aria-label="<%= t.back %>"><%- icon('arrow-back') %></button>
         <strong><%= item.name %></strong><%- partial('close') %></div>
-      <% const currentGroup = item.groups.find(g => g.name && g.links.some(link => link.path === path));
-      for (const group of item.groups) { %>
+      <% for (const group of item.groups) { %>
         <% if (group.name) { %><details name="<%= item.key %>" data-year="<%= group.year || '' %>"
           <% if (group.category) { %>data-doc-category="<%= group.category %>"<% } %>
-          <%- (currentGroup ? currentGroup === group : group.open) ? 'open' : '' %>><summary><%= group.name %><% if (group.count) { %><small><%= group.count %></small><% } %><%- icon('expand-more') %></summary><% } %>
+          <%- group.expanded ? 'open' : '' %>><summary><%= group.name %><% if (group.count) { %><small><%= group.count %></small><% } %><%- icon('expand-more') %></summary><% } %>
         <% for (const link of group.links) { %>
           <% if (link.articles) { %><div class="term"><% } %>
           <a href="<%= url(link.path) %>" <%- path === link.path ? 'aria-current="page"' : '' %>><% if (link.icon) { %><%- icon(link.icon) %><% } %><span><%= link.name %></span><% if (link.count) { %><small><%= link.count %></small><% } %></a>

@@ -3,7 +3,7 @@ title: Writing content
 categories: [Essentials, Reference]
 order: 2
 ---
-A site can contain chapters, articles and short updates. Give each page a title. Ngwg-files splits long articles and chapters into fragments for the reader. Set `no_segment: true` in front matter to keep one page whole. Use level-two and level-three headings for sections that readers can link to directly.
+A site can contain chapters, articles and short updates. Give each page a title. Direct visits load the full text. During PJAX navigation, the reader can load long articles and chapters in fragments. Set `no_segment: true` in front matter to keep one page whole. Use level-two and level-three headings for sections that readers can link to directly.
 
 ## Organize chapters
 

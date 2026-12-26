@@ -45,11 +45,8 @@ const html = first.replace(/^\s*<h1[^>]*>(.*?)<\/h1>/i, (all,text) => text.repla
       </div>
     <% } %>
     <div class="prose"><%- html %><% if (segments) { %>
-      <div data-explo-segments="<%= JSON.stringify(h.filesSegments(page.url).map(url)) %>"></div>
+      <div data-explo-segments="<%= JSON.stringify(segments.urls) %>"></div>
     <% } %></div>
-    <% if (segments) { %>
-      <noscript><div class="prose"><%- segments.remaining.join("") %></div></noscript>
-    <% } %>
     <% if (kind === "updates") { for (const p of updates) { %>
       <a class="entry" href="<%= url(p.url) %>"><time><%= date(p.meta.date) %></time><strong><%= title(p) %></strong><%- icon("arrow-forward") %></a>
     <% }} %>

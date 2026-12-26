@@ -1,31 +1,34 @@
 import { $, all, fetchText, root } from './ui.js';
 
-const pageMeta = 'meta[name]:not([name=viewport]), meta[property], link[rel=canonical], script[type="application/ld+json"]';
-function syncShell(next) {
+const pageMeta = 'meta[name]:not([name=viewport],[data-variant]), meta[property], link[rel=canonical], script[type="application/ld+json"]';
+function syncShell(next,{ owner, open }) {
   document.title = next.title;
-  $('#site-colors').textContent = $('#site-colors',next).textContent;
+  $('#page-colors').textContent = $('#page-colors',next)?.textContent || '';
   for (const node of all(pageMeta,document.head)) node.remove();
   document.head.append(...all(pageMeta,next.head));
   const katex = $('link[data-reader]',next);
   if (katex && !$('link[data-reader]')) document.head.append(katex);
-  const controls = '.destinations nav > *';
-  const incoming = all(controls,next);
-  all(controls).forEach((control,i) => {
-    if (incoming[i]?.hasAttribute('aria-current')) control.setAttribute('aria-current','page');
+  function select(control,current) {
+    if (current) control.setAttribute('aria-current','page');
     else control.removeAttribute('aria-current');
-  });
-  // Update the open groups without replacing the panel scroll hosts or drawer buttons.
-  for (const panel of all('#rail .panel')) {
-    const items = next.getElementById(panel.id);
-    if (!items) continue;
-    // A chapter may belong to several groups. Stay in the one the reader opened.
-    const category = $('details[open][data-doc-category]',panel)?.dataset.docCategory;
-    if (category) {
-      const group = all('details[data-doc-category]',items).find(el => el.dataset.docCategory === category);
-      if (group?.querySelector('[aria-current]')) group.open = true;
-    }
-    panel.replaceChildren($('.line',panel),...all(':scope > :not(.line)',items));
   }
+  all('.destinations nav > *').forEach((control,i) => select(control,i === owner));
+  const rail = $('#rail');
+  const route = next.body.dataset.route;
+  for (const link of all('.panel > a,.panel details > a,.term > a',rail)) {
+    const selected = link.getAttribute('href') === route;
+    select(link,selected);
+    if (link.parentElement.classList.contains('term')) {
+      const button = link.nextElementSibling;
+      button.setAttribute('aria-expanded',String(selected));
+      button.nextElementSibling.inert = !selected;
+    }
+  }
+  // When a chapter belongs to multiple groups, keep the reader's chosen group.
+  const preferred = $('.panel details[open][data-doc-category] > a[aria-current]',rail)?.parentElement;
+  all('.panel details',rail).forEach((group,i) => {
+    group.open = preferred && preferred.parentElement === group.parentElement ? group === preferred : open.includes(i);
+  });
 }
 
 function anchor() {
@@ -142,21 +145,25 @@ export function setupPjax(mount,closeMenu,reduced) {
           location.assign(url.href);
         }
       },15000);
-      let target, next;
+      const variant = new URL(url);
+      variant.pathname = variant.pathname.replace(/\/(?:index\.html)?$/, '') + '/pjax.html';
+      let next;
       try {
-        const response = await fetch(url,{ signal, priority:'high', headers:{ Accept:'text/html' } });
+        const response = await fetch(variant,{ signal, priority:'high', redirect:'error', headers:{ Accept:'text/html' } });
         if (!response.ok || !response.headers.get('content-type')?.includes('text/html')) throw Error('HTML unavailable');
-        target = new URL(response.url);
-        if (target.origin !== location.origin || !target.pathname.startsWith(root)) throw Error('Outside this site');
-        target.hash = url.hash;
         next = new DOMParser().parseFromString(await response.text(),'text/html');
       } finally { clearTimeout(timeout); }
-      const main = $('#main[data-kind]',next);
-      // DOMParser expands noscript markup into nodes, duplicating the IDs of
-      // headings and footnotes that the reader loads from later segments.
-      if (main) for (const node of all('noscript',main)) node.remove();
-      if (!main || next.body.dataset.root !== root || next.body.dataset.pjax !== 'true' ||
+      const main = $('body > #main[data-kind][data-color][data-scheme]',next);
+      const { route, navigation } = next.body.dataset;
+      if (!main || !route || !navigation || next.body.dataset.root !== root || next.body.hasAttribute('data-full-load') ||
           next.documentElement.lang !== document.documentElement.lang || $('script:not([type="application/json"])',main)) throw Error('Full load required');
+      const target = new URL(route,location.origin);
+      if (target.origin !== location.origin || !target.pathname.startsWith(root) ||
+          decodeURI(target.pathname.replace(/\/$/, '') + '/pjax.html') !== decodeURI(variant.pathname)) throw Error('Unexpected route');
+      target.search = url.search;
+      target.hash = url.hash;
+      const selection = JSON.parse(navigation);
+      if (!Number.isInteger(selection.owner) || !Array.isArray(selection.open)) throw Error('Invalid navigation');
       const swap = () => {
         if (signal.aborted) return;
         page.abort();
@@ -165,7 +172,7 @@ export function setupPjax(mount,closeMenu,reduced) {
         if (pop) history.replaceState({ ...history.state, explo:key },'',target);
         else history.pushState({ explo:key },'',target);
         current = target.pathname + target.search;
-        syncShell(next);
+        syncShell(next,selection);
         $('#main').replaceWith(main);
         main.focus({ preventScroll:true });
         if (restore == null) scrollTo(0,0);
@@ -190,7 +197,7 @@ export function setupPjax(mount,closeMenu,reduced) {
     const link = event.target.closest('a[href]');
     if (!(link instanceof HTMLAnchorElement) || link.matches('[download],[data-no-pjax],[rel~=external],[target]:not([target="_self"])') || link.isContentEditable) return;
     const url = new URL(link.href,location.href);
-    if (url.origin !== location.origin || !url.pathname.startsWith(root) || !/\/$|\.html?$|\/[^/.]+$/i.test(url.pathname)) return;
+    if (url.origin !== location.origin || !url.pathname.startsWith(root) || !/\/$|\/index\.html$|\/[^/.]+$/.test(url.pathname)) return;
     if (url.pathname + url.search === current) {
       request?.abort();
       page.stay();

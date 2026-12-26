@@ -4,7 +4,7 @@
   "plugins": {
     "files": {
       "url": "https://github.com/Ngwgers/Ngwg-files.git",
-      "commit": "f3a4ccf9270ed0acc1eafe757678e972df62afbf",
+      "commit": "9c0c390fad1b3eba4fb0bd883407aa89e87cb1ea",
       "version": "0.3.0"
     },
     "feature": {

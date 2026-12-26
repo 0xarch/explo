@@ -88,7 +88,7 @@ location: 北岸
 
 `hidden: true` 从公开列表、导航和 Explo 搜索框中隐藏内容，页面直链仍可访问。`disable_adjacent: true` 隐藏相邻篇目链接。
 
-Ngwg-files 在块级元素之间切分长博文、文档和普通页面。`plugins.files.option.segment_threshold` 设置触发分段的 HTML 长度，默认 8000 字符。`plugins.files.option.chunk_size` 设置片段目标长度，默认 4000 字符，负值关闭全站分段。单页可在文首设置 `no_segment: true` 保持完整。禁用 JavaScript 时仍可阅读全文。
+直接访问或刷新页面时会加载全文，禁用 JavaScript 也可阅读。PJAX 站内导航时，Ngwg-files 可以在块级元素之间切分长博文、文档和普通页面。`plugins.files.option.segment_threshold` 设置触发分段的 HTML 长度，默认 8000 字符。`plugins.files.option.chunk_size` 设置片段目标长度，默认 4000 字符，负值关闭全站分段。在文首设置 `no_segment: true` 可让单页在 PJAX 导航时也保持完整。
 
 正文的二、三级标题生成目录。阅读页支持代码复制、图片放大、联动的次级选项卡、提示块、Mermaid 和公式。方向键移动选项卡焦点，回车或空格选中。公式可在文首设置 `tex: true`，详见 [Markdown 示例](demo/source/docs/markdown.md)。复制功能需要剪贴板权限。
 
@@ -119,14 +119,15 @@ navigation:
 
 ## 页面过渡
 
-主题支持使用 `pjax` 选项控制使用 PJAX 动态加载。默认开启。
+PJAX 默认开启。请使用支持 `render_variants` 和输出路径预留的 Ngwg-files 与 Ngwg Core。示例站在 `demo/package.json` 和 `demo/ngwg.lock` 中锁定了可配套使用的版本。
 
 ```yaml
 pjax: true
 ```
 
-外链、下载、页内锚点和带 `data-no-pjax` 的链接由浏览器处理。
-含可执行正文脚本的页面整页加载。需要逐页执行全局脚本时设置 `pjax: false`。
+部署时保留整个输出目录，包括 `pjax.html`、`seg/` 和信息流批次。从站内进入 `/posts/example/` 时，浏览器请求 `/posts/example/pjax.html`，地址栏、历史记录和分享链接均保留公开地址。专用页缺失或无效时，浏览器会加载完整页面。
+
+外链、下载、页内锚点和带 `data-no-pjax` 的链接由浏览器处理。含可执行正文脚本的页面整页加载。设置 `pjax: false` 后，全站使用整页导航，构建时省略 PJAX 专用页和正文分片，信息流仍可连续加载。
 
 ## 外观与导航过渡
 
