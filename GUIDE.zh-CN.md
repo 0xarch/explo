@@ -45,7 +45,7 @@ theme:
 
 Explo 要求站点显式设置 `theme.explo.trusted: true`。请先审阅[内嵌内容插件](plugins/content/index.js)。信任主题会允许其构建代码运行并获得自定义事件权限。Core 在站点插件之前加载主题内的 `explo-content`，请勿在站点的 `plugins` 中重复声明。
 
-Core 需要支持辅助插件提交部署任务，Ngwg-files 需要提供页面分段和发布地址辅助函数。示例站锁定 Core `1eb6dbd` 和 files `a4db375`。多个版本均标记为 `0.3.0`，请在锁文件中核对具体提交。
+Core 需要支持辅助插件提交部署任务，Ngwg-files 需要提供页面分段和发布地址辅助函数。多个构建均标记为 `0.3.0`，请在 [demo/package.json](demo/package.json) 和 [demo/ngwg.lock](demo/ngwg.lock) 中分别核对示例站使用的 Core 和 files 提交。
 
 在站点根目录运行 `ngwg install` 安装组件。使用 `ngwg dev` 预览，使用 `ngwg build` 生成静态站点。默认输出目录为 `public/`。如需固定主题和插件版本，运行 `ngwg lock` 并将站点的 `ngwg.lock` 纳入版本控制。
 

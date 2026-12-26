@@ -52,14 +52,11 @@ function prepareContent(h,site,path) {
   }
   const group = entries => entries.map(p => articles.get(p)).filter(Boolean);
   site.hiddenPosts = group(site.hiddenPosts);
-  // Core passes the same posts array to subsequent buildData hooks.
-  const posts = group(site.posts);
-  site.posts.length = 0;
-  for (const [i,p] of posts.entries()) {
+  site.posts = group(site.posts);
+  site.posts.forEach((p,i,posts) => {
     p.meta._prev = posts[i-1] ?? null;
     p.meta._next = posts[i+1] ?? null;
-    site.posts.push(p);
-  }
+  });
   site.archives = site.archives.map(year => ({ ...year, posts:group(year.posts) })).filter(year => year.posts.length);
   for (const index of [site.tags,site.categories]) {
     for (const [name,entries] of Object.entries(index)) {

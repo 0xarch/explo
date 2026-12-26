@@ -45,7 +45,7 @@ theme:
 
 Explo requires `theme.explo.trusted: true`. Review the [bundled content plugin](plugins/content/index.js) before trusting the theme. Trust allows its build code to run with custom event permissions. Core loads `explo-content` from the theme before site plugins. Do not declare it under the site's `plugins`.
 
-Use Ngwg Core with helper deployment tasks and Ngwg-files with page segmentation and published URL helpers. The demo pins Core `1eb6dbd` and files `a4db375`. Check the component commits in your lockfiles, since several Ngwg builds report version `0.3.0`.
+Use Ngwg Core with helper deployment tasks and Ngwg-files with page segmentation and published URL helpers. Check the Core revision in [demo/package.json](demo/package.json) and the files revision in [demo/ngwg.lock](demo/ngwg.lock). Several builds report version `0.3.0`.
 
 Run `ngwg install` in the site directory to fetch components. Use `ngwg dev` to preview and `ngwg build` to generate the site in `public/` by default. To pin the theme and plugins, run `ngwg lock` and commit the site's `ngwg.lock`.
 
