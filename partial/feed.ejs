@@ -62,7 +62,9 @@ const total = home ? posts.length + updates.length : items.length; %>
       </div>
     </div>
   <% } %>
-  <%- partial("cards", { pg, categories }) %>
+  <div class="feed-viewport">
+    <%- partial("cards", { pg, categories }) %>
+  </div>
   <p id="empty" <%- items.length ? 'hidden' : '' %>><%= items.length ? t.empty : t.noPosts %></p>
   <% if (pg?.next) { %><noscript><a class="pill tonal" href="<%= url(pg.next) %>"><%= t.loadMore %></a></noscript><% } %>
 <% } %>

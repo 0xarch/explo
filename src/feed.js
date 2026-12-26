@@ -22,15 +22,25 @@ function wheelPan(cards, signal) {
     if (steps.length) frame = requestAnimationFrame(tick);
   }
   cards.addEventListener('wheel',event => {
-    if (event.deltaX || event.shiftKey) stop();
     if (!cards.classList.contains('horizontal') || !event.cancelable || event.defaultPrevented ||
-        event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.deltaX || !event.deltaY) return;
-    const unit = event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? cards.clientWidth :
-      event.deltaMode === WheelEvent.DOM_DELTA_LINE ? parseFloat(getComputedStyle(cards).lineHeight) : 1;
+        event.ctrlKey || event.metaKey || event.altKey) return;
+    const mode = event.deltaMode;
+    const limit = cards.scrollWidth - cards.clientWidth;
+    if (event.deltaX || event.shiftKey) {
+      stop();
+      // Keep native trackpad momentum inside the feed. At an edge, an
+      // outward horizontal swipe can otherwise navigate browser history.
+      if (limit <= 1 || (!event.shiftKey && Math.abs(event.deltaX) < Math.abs(event.deltaY))) return;
+      const dx = event.deltaX || event.deltaY;
+      if ((dx < 0 && cards.scrollLeft < 1) || (dx > 0 && cards.scrollLeft >= limit - 1)) event.preventDefault();
+      return;
+    }
+    if (!event.deltaY) return;
+    const unit = mode === WheelEvent.DOM_DELTA_PAGE ? cards.clientWidth :
+      mode === WheelEvent.DOM_DELTA_LINE ? parseFloat(getComputedStyle(cards).lineHeight) : 1;
     const delta = event.deltaY * unit;
     if (steps.length && steps[0].distance * delta < 0) stop();
     const start = steps.length ? target : cards.scrollLeft;
-    const limit = cards.scrollWidth - cards.clientWidth;
     target = Math.max(0,Math.min(limit,start + delta));
     // Let the page scroll out of the feed once the last step reaches an edge.
     if (target === start && Math.abs(cards.scrollLeft - target) < 1) return;
@@ -85,6 +95,7 @@ export function setupFeed(signal, hydrate) {
     pan.inert = !cards.classList.contains('horizontal') || limit <= 1;
     pan.firstElementChild.disabled = cards.scrollLeft < 1;
     pan.lastElementChild.disabled = cards.scrollLeft >= limit - 1;
+    cards.classList.toggle('more-right',!pan.inert && !pan.lastElementChild.disabled);
   }
   function measure() {
     const horizontal = !!pan && !rows && landscape.matches;
