@@ -110,12 +110,14 @@ export function setupFeed(signal, hydrate) {
       const width = cards.clientWidth;
       const lanes = Math.min(visible.length || 1,innerHeight >= 1240 ? 3 : innerHeight >= 700 ? 2 : 1);
       const base = Math.min(420,Math.max(310,width * .22));
+      const height = Math.min(304,Math.max(232,innerHeight * .28));
       const cursor = Array(lanes).fill(1);
       cards.style.setProperty('--lanes',lanes);
+      cards.style.setProperty('--card-height',height + 'px');
       for (const card of visible) {
         const lane = cursor.indexOf(Math.min(...cursor));
         const length = $('h3',card).textContent.length * 2 + $('p',card).textContent.length;
-        const preferred = base + Math.min(170,length * .95) + ($('img',card) ? 126 : 0);
+        const preferred = base + Math.min(170,length * .95) + ($('img',card) ? height : 0);
         const span = Math.ceil((Math.min(width - 24,preferred) + 16) / 4);
         card.style.setProperty('--lane',lane + 1);
         card.style.setProperty('--column',cursor[lane] + ' / span ' + span);

@@ -44,10 +44,9 @@
   }
   .feed-viewport:has(> .more-right)::after { opacity:1 }
 }
-.horizontal .card { grid-column:var(--column); grid-row:var(--lane); margin-right:16px; flex-direction:row; outline-offset:-4px }
-.horizontal .card img { width:31%; flex:none; min-height:0; aspect-ratio:auto; object-fit:cover; height:100%; position:absolute; inset:0 auto 0 0 }
-.horizontal .card:has(img) .summary { margin-left:31% }
-.horizontal .summary { display:flex; flex-direction:column; padding:clamp(20px,1.55vw,30px); min-height:clamp(232px,28vh,304px) }
+.horizontal .card { grid-column:var(--column); grid-row:var(--lane); margin-right:16px; flex-direction:row; outline-offset:-4px; container-type:inline-size }
+.horizontal .card img { flex:none; align-self:center; width:auto; height:min(100%,44cqw); aspect-ratio:1; contain:size }
+.horizontal .summary { display:flex; flex-direction:column; padding:clamp(20px,1.55vw,30px); min-height:var(--card-height) }
 .horizontal .summary h3 { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; margin:18px 0 10px }
 .horizontal .summary p { -webkit-line-clamp:3; margin-bottom:16px }
 .horizontal .byline { margin-top:auto }
