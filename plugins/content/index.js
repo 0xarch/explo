@@ -2,6 +2,34 @@ import { parseFragment } from "parse5";
 import content from "../../lib/collections.cjs";
 import urls from "../../lib/urls.cjs";
 
+// Read the official embed as configuration. Only widget properties reach the page.
+function giscusOptions(snippet) {
+  if (snippet == null || snippet === false) return;
+  const field = "Explo comments.giscus";
+  if (typeof snippet !== "string") throw Error(field + " must be a Giscus script string");
+  if (!snippet.trim()) return;
+  const nodes = parseFragment(snippet.trim()).childNodes;
+  const script = nodes[0];
+  if (nodes.length !== 1 || script.tagName !== "script" || script.childNodes.some(node => node.value.trim())) {
+    throw Error(field + " must contain a single Giscus embed script");
+  }
+  const attrs = new Map(script.attrs.map(({ name, value }) => [name,value]));
+  if (attrs.get("src") !== "https://giscus.app/client.js") {
+    throw Error(field + " must use https://giscus.app/client.js");
+  }
+  if (!attrs.get("data-repo")?.trim() || !attrs.get("data-repo-id")?.trim()) {
+    throw Error(field + " requires data-repo and data-repo-id");
+  }
+  const options = {};
+  for (const key of ["repo","repo-id","category","category-id","mapping","term","strict",
+    "reactions-enabled","emit-metadata","input-position","theme","lang","loading"]) {
+    const value = attrs.get("data-" + key);
+    // Lit maps camelCase properties such as repoId to lowercase HTML attributes.
+    if (value !== undefined) options[key.replaceAll("-","")] = value;
+  }
+  return options;
+}
+
 // Read the final Markdown IDs and decoded text once, before Ngwg-files splits the body.
 function outline(html) {
   const entries = [];
@@ -107,7 +135,8 @@ const helper = {
     const total = Math.max(1,Math.ceil(feed.length / size));
     const postBatches = Math.max(1,Math.ceil(site.posts.length / size));
     const tints = content.highlights(feed,theme.highlight);
-    const explo = { ...data, posts:site.posts, feed, notes:new Set(data.updates), outlines, tints, size, total };
+    const giscus = giscusOptions(theme.comments?.giscus);
+    const explo = { ...data, posts:site.posts, feed, notes:new Set(data.updates), outlines, giscus, tints, size, total };
     const deployTasks = [];
     if (theme.search.enabled) deployTasks.push(catalog(ctx.helpers,site,explo,path,t));
     // Core supplies the full HTML routes covered by its article pagination.

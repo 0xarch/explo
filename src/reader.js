@@ -1,4 +1,5 @@
 import "@m3e/web/tabs";
+import "giscus";
 import { $, all, make, root, t, copy, dark, notify, loading, retry } from "./ui.js";
 
 function tabs(container, groups) {
@@ -185,21 +186,6 @@ async function segments(container, { signal, loadText }, refresh) {
 export async function setupReader(container, page) {
   const { signal } = page;
   $("#share").onclick = () => copy(location.href);
-  const comments = $("#comments");
-  if (comments) comments.onclick = () => {
-    const { repo,repoId,category,categoryId } = JSON.parse(comments.dataset.options);
-    const script = make("script");
-    script.src = "https://giscus.app/client.js";
-    script.crossOrigin = "anonymous";
-    Object.assign(script.dataset, { repo,repoId,category,categoryId, mapping:"pathname", theme:dark() ? "dark" : "light", lang:document.documentElement.lang.startsWith("zh") ? "zh-CN" : "en" });
-    script.onerror = () => {
-      comments.hidden = false;
-      notify(t.error);
-      script.remove();
-    };
-    comments.hidden = true;
-    comments.after(script);
-  };
   const groups = new Map();
   enhance(container, groups);
   const refreshOutline = outline(container, signal);

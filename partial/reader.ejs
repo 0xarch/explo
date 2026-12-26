@@ -3,7 +3,7 @@ const cover = post && coverUrl(page);
 const sequence = doc ? chapters : posts;
 const index = page.meta.disable_adjacent ? -1 : sequence.findIndex(p => p.url === page.url);
 const neighbors = index < 0 ? [] : [sequence[index-1],sequence[index+1]];
-const comments = theme.comments;
+const giscus = site.extra.explo.giscus;
 const outline = site.extra.explo.outlines.get(page.url);
 const segments = page.htmlSegments;
 const first = segments?.first ?? page.html ?? "";
@@ -87,8 +87,8 @@ const html = first.replace(/^\s*<h1[^>]*>(.*?)<\/h1>/i, (all,text) => text.repla
         <a href="<%= url(p.url) %>" rel="<%= i ? 'next' : 'prev' %>"><span><%- icon(i ? "arrow-forward" : "arrow-back") %><%= i ? t.next : t.previous %></span><%= title(p) %></a>
       <% }} %>
     </nav>
-    <% if (comments.repo && comments.repoId && comments.category && comments.categoryId && page.meta.comments !== false) { %>
-      <button class="pill" id="comments" data-options="<%= JSON.stringify(comments) %>"><%= t.comments %></button>
+    <% if (giscus && page.meta.comments !== false) { %>
+      <giscus-widget id="comments" aria-label="<%= t.comments %>"<% for (const [name,value] of Object.entries(giscus)) { %> <%= name %>="<%= value %>"<% } %>></giscus-widget>
     <% } %>
   </div>
 </div>

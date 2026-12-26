@@ -265,9 +265,38 @@ license:
   url: /terms/
 ```
 
-### Comments and deployment
+### Giscus comments
 
-To enable Giscus, configure Discussions and Giscus on the repository and fill the public `repo`, `repoId`, `category` and `categoryId` fields under `comments`. Readers initiate the external connection when they load comments. Set `comments: false` to opt out on a page.
+Enable GitHub Discussions on a public repository and install the Giscus app. Choose the repository, category and display settings on [giscus.app](https://giscus.app/). Copy the entire generated `<script>…</script>` into `ngwg.yaml` under `theme.explo.comments.giscus`. Keep every line of the script indented under `giscus: |`. Use your generated script in place of the example below.
+
+```yaml
+theme:
+  explo:
+    comments:
+      giscus: |
+        <script src="https://giscus.app/client.js"
+                data-repo="OWNER/REPOSITORY"
+                data-repo-id="REPOSITORY_ID"
+                data-category="Announcements"
+                data-category-id="CATEGORY_ID"
+                data-mapping="pathname"
+                data-strict="1"
+                data-reactions-enabled="1"
+                data-emit-metadata="0"
+                data-input-position="top"
+                data-theme="preferred_color_scheme"
+                data-lang="en"
+                data-loading="lazy"
+                crossorigin="anonymous"
+                async>
+        </script>
+```
+
+Explo reads the Giscus options at build time and mounts the official widget automatically on direct visits and PJAX navigation. With `data-loading="lazy"`, the browser loads the discussion as the reader approaches it. Choose `data-loading="eager"` to request it when the page opens.
+
+Leave `giscus` empty to disable comments site-wide. Set `comments: false` in a page's front matter to disable comments on that page.
+
+### Deployment
 
 Before publishing, update the title, description, language, GitHub link and `url` in `demo/ngwg.yaml`.
 Set `url` to the public origin and `baseurl` to the deployment path, such as `/` or `/guide/`.

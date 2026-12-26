@@ -17,6 +17,7 @@
     "@iconify-json/material-symbols": "^1.2.0",
     "@m3e/web": "2.14.1",
     "@material/material-color-utilities": "0.4.0",
+    "giscus": "1.6.0",
     "parse5": "^8.0.0"
   }
 }

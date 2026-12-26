@@ -265,9 +265,38 @@ license:
   url: /terms/
 ```
 
-### 评论与部署
+### Giscus 评论
 
-使用 Giscus 时启用仓库 Discussions 并安装 Giscus，在 `comments` 下填写公开的 `repo`、`repoId`、`category` 和 `categoryId`。读者主动加载评论时才连接外部服务。单页设置 `comments: false` 可禁用评论。
+在公开仓库中启用 GitHub Discussions 并安装 Giscus 应用。在 [giscus.app](https://giscus.app/zh-CN) 选择仓库、讨论分类和展示选项。将生成的整段 `<script>…</script>` 粘贴到 `ngwg.yaml` 的 `theme.explo.comments.giscus` 下。脚本每一行都要比 `giscus: |` 多缩进一级。请用自己生成的脚本替换下方示例。
+
+```yaml
+theme:
+  explo:
+    comments:
+      giscus: |
+        <script src="https://giscus.app/client.js"
+                data-repo="OWNER/REPOSITORY"
+                data-repo-id="REPOSITORY_ID"
+                data-category="Announcements"
+                data-category-id="CATEGORY_ID"
+                data-mapping="pathname"
+                data-strict="1"
+                data-reactions-enabled="1"
+                data-emit-metadata="0"
+                data-input-position="top"
+                data-theme="preferred_color_scheme"
+                data-lang="zh-CN"
+                data-loading="lazy"
+                crossorigin="anonymous"
+                async>
+        </script>
+```
+
+Explo 在构建时读取 Giscus 配置。直接访问和 PJAX 切页时，主题都会自动挂载官方评论组件。使用 `data-loading="lazy"` 时，浏览器在读者接近评论区时加载讨论。若要打开页面就请求讨论，使用 `data-loading="eager"`。
+
+将 `giscus` 留空可关闭全站评论。在单页 front matter 中设置 `comments: false` 可关闭该页评论。
+
+### 部署
 
 发布前更新 `demo/ngwg.yaml` 中的站名、简介、语言、GitHub 和 `url`。
 `url` 使用站点源地址，`baseurl` 使用 `/` 或 `/guide/` 等发布路径。
