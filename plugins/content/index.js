@@ -1,37 +1,10 @@
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import content from "../../lib/collections.cjs";
 import urls from "../../lib/urls.cjs";
 
-// Custom EJS tasks receive exactly the context we supply. Match Core's
-// theme precedence, replacing arrays such as navigation as a whole.
-function merge(base,overrides) {
-  const record = v => v && typeof v === "object" && !Array.isArray(v);
-  const entries = Object.entries(overrides ?? {}).map(([key,value]) =>
-    [key,record(base[key]) && record(value) ? merge(base[key],value) : value]);
-  return { ...base, ...Object.fromEntries(entries) };
-}
-
-async function settings(ctx) {
-  const defaults = ctx.yaml.parse(await readFile(join(import.meta.dir,"../../theme.yaml"),"utf8"));
-  const { theme, themes, language } = ctx.config;
-  const [key,options] = Object.entries(theme)[0];
-  const config = merge(defaults,merge(themes?.[key]?.options ?? {},options));
-  const size = config.per_page;
-  if (!Number.isSafeInteger(size) || size < 1) throw Error("Explo per_page must be a positive integer");
-  const locales = new Map([["zh","zh_CN"],["en","en_US"]]);
-  const pick = tag => locales.get(String(tag).toLowerCase().split(/[-_.@]/)[0]);
-  const locale = pick(language ?? process.env.NGWG_LANG) || pick(config.default_language) || "en_US";
-  const t = ctx.yaml.parse(await readFile(join(import.meta.dir,`../../i18n/${locale}.yaml`),"utf8"));
-  return { theme:config, path:config.docs.path, size, t };
-}
-
 function prepareContent(h,site,path) {
-  // Rewrite only build-local copies. Core reuses parsed sources on reload,
-  // and Ngwg-files replaces html with the first segment during deployment.
+  // Keep classification and neighbor changes local to this build.
   function prepare(p) {
-    const html = urls.content(h,site.baseurl,p.html);
-    const page = { ...p, meta:{ ...p.meta }, html, fullHtml:html };
+    const page = { ...p, meta:{ ...p.meta } };
     if (content.isDoc(p,path)) {
       page.kind = "page";
       delete page.meta.tags;
@@ -100,8 +73,10 @@ function catalog(h,site,data,path,t) {
 
 const helper = {
   name:"explo-content", version:"0.1.0", helpers:{},
-  async buildData(ctx,site) {
-    const { theme, path, size, t } = await settings(ctx);
+  buildData(ctx,site) {
+    const { theme, translations:t } = ctx;
+    const { per_page:size, docs:{ path } } = theme;
+    if (!Number.isSafeInteger(size) || size < 1) throw Error("Explo per_page must be a positive integer");
     prepareContent(ctx.helpers,site,path);
     const data = content.collections(site.pages,path,t.uncategorized);
     const claimed = new Set([...site.pages,...site.posts,...site.hiddenPosts].map(p => p.url.replace(/\/*$/,"/")));

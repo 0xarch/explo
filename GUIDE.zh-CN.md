@@ -19,7 +19,7 @@ bun run dev
 
 ## 接入已有站点
 
-使用 [Ngwg CLI](https://github.com/Ngwgers/Ngwg-cli) ≥ 0.3.0 及默认的 `files` 和 `feature` 插件。将下列设置合入站点的 `ngwg.yaml`，使用 `theme` 选择主题，在 `themes` 中声明来源。完整默认值见 [theme.yaml](theme.yaml)。界面语言可选 `zh_CN` 或 `en_US`。
+使用 [Ngwg CLI](https://github.com/Ngwgers/Ngwg-cli) ≥ 0.3.0 及默认的 `files` 和 `feature` 插件。Core 需要提供 `ctx.theme` 和 `ctx.translations`，Ngwg-files 需要提供 `page.htmlSegments`。已验证的提交见[示例站依赖](demo/package.json)和[插件锁文件](demo/ngwg.lock)。将下列设置合入站点的 `ngwg.yaml`，使用 `theme` 选择主题，在 `themes` 中声明来源。完整默认值见 [theme.yaml](theme.yaml)。界面语言可选 `zh_CN` 或 `en_US`。
 
 ```yaml
 language: zh_CN
@@ -266,7 +266,7 @@ license:
 
 发布前更新 `demo/ngwg.yaml` 中的站名、简介、语言、GitHub 和 `url`。
 `url` 使用站点源地址，`baseurl` 使用 `/` 或 `/guide/` 等发布路径。
-主题为 Markdown 中以 `/` 开头的站内路径补齐前缀。运行 `bun run build`，上传 `demo/public/` 的全部内容，保留目录结构并启用目录索引。
+Ngwg-files 为 Markdown 正文中以 `/` 开头的站内路径补齐前缀。运行 `bun run build`，上传 `demo/public/` 的全部内容，保留目录结构并启用目录索引。
 将错误页设为 `404.html`，通过 HTTP 或 HTTPS 访问。
 
 ## 许可

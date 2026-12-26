@@ -21,7 +21,7 @@ Visit `http://127.0.0.1:4610/`. Edit a chapter and save it to see the preview up
 
 ## Connect an existing site
 
-Use Ngwg Core with plugin deployment tasks and Ngwg-files with page segmentation, together with Ngwg-feature. The example pins Core in `demo/package.json` and files in `demo/ngwg.lock`. Set the active theme and its repository in your site's `ngwg.yaml`. Review `plugins/content` before enabling trust. Core uses this permission to load the bundled content plugin and grant custom event access.
+Use Ngwg Core with `ctx.theme`, `ctx.translations` and plugin deployment tasks, Ngwg-files with `page.htmlSegments`, and Ngwg-feature. The example pins Core in `demo/package.json` and files in `demo/ngwg.lock`. Set the active theme and its repository in your site's `ngwg.yaml`. Review `plugins/content` before enabling trust. Core uses this permission to load the bundled content plugin and grant custom event access.
 
 ```yaml
 theme:

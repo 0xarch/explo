@@ -3,6 +3,6 @@
   "private": true,
   "dependencies": {
     "ngwg-cli": "github:Ngwgers/Ngwg-cli#1214e8080880918d571dbdfeff2193a00a1dcfca",
-    "ngwg-core": "github:Ngwgers/Ngwg-core#308cfcbc07c53afe06dc87deaab7648d13bb3e9c"
+    "ngwg-core": "github:Ngwgers/Ngwg-core#b30afda580f9f0701c6facbae834f6d2e2c0a3de"
   }
 }

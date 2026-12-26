@@ -19,7 +19,7 @@ Run `bun run build` to write the static site to `demo/public/`.
 
 ## Connect an existing site
 
-Use [Ngwg CLI](https://github.com/Ngwgers/Ngwg-cli) ≥ 0.3.0 with the default `files` and `feature` plugins. Merge the following settings into your site's `ngwg.yaml`. Select the theme in `theme` and declare its source in `themes`. See [theme.yaml](theme.yaml) for all defaults. The interface supports `en_US` and `zh_CN`.
+Use [Ngwg CLI](https://github.com/Ngwgers/Ngwg-cli) ≥ 0.3.0 with the default `files` and `feature` plugins. Core must expose `ctx.theme` and `ctx.translations`, and Ngwg-files must supply `page.htmlSegments`. See [the demo dependencies](demo/package.json) and [plugin lock](demo/ngwg.lock) for tested revisions. Merge the following settings into your site's `ngwg.yaml`. Select the theme in `theme` and declare its source in `themes`. See [theme.yaml](theme.yaml) for all defaults. The interface supports `en_US` and `zh_CN`.
 
 ```yaml
 language: en_US
@@ -266,7 +266,7 @@ To enable Giscus, configure Discussions and Giscus on the repository and fill th
 
 Before publishing, update the title, description, language, GitHub link and `url` in `demo/ngwg.yaml`.
 Set `url` to the public origin and `baseurl` to the deployment path, such as `/` or `/guide/`.
-Explo prefixes site paths beginning with `/` in Markdown. Run `bun run build` and upload all of `demo/public/`, preserving the directory structure and enabling directory indexes.
+Ngwg-files applies the deployment prefix to root-relative URLs in the rendered Markdown body. Run `bun run build` and upload all of `demo/public/`, preserving the directory structure and enabling directory indexes.
 Use `404.html` for errors and open the site over HTTP or HTTPS.
 
 ## License

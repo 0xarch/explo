@@ -19,11 +19,11 @@ flowchart LR
 
 ## 静态渲染
 
-Core 应用发布规则后，内嵌辅助插件 `plugins/content` 为本次构建复制页面，将文档从博客索引中分离，在 `site.pages` 中补齐文档分类概览。搜索和站点地图插件可以收录这些概览。`lib/collections.cjs` 负责文档分组及文章和动态的混排，结果保存在 `site.extra.explo`。
+Core 应用发布规则后，内嵌辅助插件 `plugins/content` 通过 `ctx.theme` 和 `ctx.translations` 读取合并后的主题配置和翻译表。插件为本次构建复制页面，将文档从博客索引中分离，在 `site.pages` 中补齐文档分类概览。搜索和站点地图插件可以收录这些概览。`lib/collections.cjs` 负责文档分组及文章和动态的混排，结果保存在 `site.extra.explo`。
 
 `lib/view.cjs` 根据内容集合和站点配置生成导航。`partial/shell.ejs` 组装公用侧栏、对话框和可替换的 `main` 区域。信息流、归档与阅读页各有独立模板。`lib/colors.cjs` 分别解析页面与站点的颜色来源、配色方案，输出静态深浅色角色。构建和浏览器通过 `lib/tones.js` 共用 Explo 和 Material 配色算法。Bun 打包字体和浏览器模块。`assets/` 存放 SVG 插图和许可文件。
 
-Ngwg-files 在解析 Markdown 时处理本地 `cover` 和 `image`。`lib/urls.cjs` 使用 `filesUrl()` 为发布地址添加站点前缀，在分段前统一处理正文中以根路径开头的链接、图片、视频封面和 `srcset` 候选地址。信息流卡片、文章页头和分享元数据使用同一张头图。
+Ngwg-files 在解析 Markdown 时处理本地 `cover` 和 `image`，在分段前为正文链接、图片、视频封面和 `srcset` 候选地址应用 `baseurl`。`lib/urls.cjs` 使用 `filesUrl()` 处理模板中的地址。Ngwg-ext-seo 负责解析 Open Graph 头图地址。
 
 ## 导航与页面生命周期
 
@@ -37,10 +37,10 @@ Ngwg-files 在解析 Markdown 时处理本地 `cover` 和 `image`。`lib/urls.cj
 
 插件通过 `deployTasks` 提交 `/page/N/cards.html`、超出 Core 文章分页范围的完整续页和搜索目录。Core 检查输出冲突，在同一个站点输出事务中发布。两类 HTML 布局共用 `partial/cards.ejs`。续页独立于站点页面集合。`src/feed.js` 观察信息流末端，按需加载卡片片段。横屏向最短的行追加卡片，竖屏按卡片实际高度排列。返回时恢复批次、筛选、排序、布局和滚动位置。无脚本链接指向完整续页。
 
-插件通过 `filesRequestSegments()` 为使用阅读器的普通页面申请分段。Ngwg-files 直接处理博文。`partial/reader.ejs` 从 `filesSegments()` 获取有序地址，并在 `<noscript>` 中保留剩余正文。PJAX 在挂载前移除备用节点。`src/reader.js` 每批并发获取至多四个片段，按顺序插入后处理目录、代码、选项卡、图表和图片。两种加载流程共用 `src/ui.js` 的状态提示与重试控件。
+插件通过 `filesRequestSegments()` 为使用阅读器的普通页面申请分段。Ngwg-files 直接处理博文。`partial/reader.ejs` 渲染 `page.htmlSegments.first`，从 `filesSegments()` 获取有序地址，并在 `<noscript>` 中输出 `page.htmlSegments.remaining` 供无脚本阅读。PJAX 在挂载前移除备用节点。`src/reader.js` 每批并发获取至多四个片段，按顺序插入后处理目录、代码、选项卡、图表和图片。两种加载流程共用 `src/ui.js` 的状态提示与重试控件。
 
 `src/search.js` 读取 `assets/explo-catalog.json`，按 URL 合并可选的 Ngwg-ext-search 正文，保留公开目录的可见性规则与内容类型。
 
 ## 示例站构建
 
-`demo/package.json` 和 `demo/bun.lock` 固定 Ngwg Core 与 CLI 的 GitHub 版本。`demo/build.ts` 可通过 `NGWG_CORE` 选择本地 Core，并向 Core 传入 CLI 的插件安装脚本。预览和静态构建共用 `demo/ngwg.lock` 指定的四个插件，缓存位于 `demo/.ngwg/plugins/`。两种构建都读取当前检出的主题源码。开发服务器把输出写入临时目录，避免触发主题目录的文件监听。静态构建写入 `demo/public/`。
+`demo/package.json` 和 `demo/bun.lock` 固定 Ngwg Core 与 CLI 的 GitHub 版本。`demo/build.ts` 可通过 `NGWG_CORE` 选择本地 Core，并向 Core 传入 CLI 的插件安装脚本。预览与静态构建共用 `demo/ngwg.yaml`、当前检出的主题源码和 `demo/ngwg.lock` 指定的插件，输出均写入 `demo/public/`。Core 负责监听变更，Ngwg-files 刷新 EJS 使用的 CommonJS 模块。

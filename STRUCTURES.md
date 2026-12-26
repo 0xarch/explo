@@ -19,11 +19,11 @@ flowchart LR
 
 ## Rendering
 
-Core applies publication rules before the embedded `plugins/content` helper runs. The helper prepares build-local copies of parsed pages, separates documentation from blog indexes and creates missing category overviews in `site.pages`. Search and sitemap plugins see those overviews. `lib/collections.cjs` groups chapters and sorts posts and updates for `site.extra.explo`.
+Core applies publication rules before the embedded `plugins/content` helper runs. The helper reads the merged configuration and translations from `ctx.theme` and `ctx.translations`. It prepares build-local copies of parsed pages, separates documentation from blog indexes and creates missing category overviews in `site.pages`. Search and sitemap plugins see those overviews. `lib/collections.cjs` groups chapters and sorts posts and updates for `site.extra.explo`.
 
 `lib/view.cjs` builds navigation from the collections and configured destinations. `partial/shell.ejs` composes the rail, dialogs and a replaceable `main` region. The feed, archive and reader have separate partials. `lib/colors.cjs` resolves page and site colors independently from the scheme and emits static light and dark roles. `lib/tones.js` supplies the same Explo and Material schemes to the build and the browser. Bun bundles fonts and browser modules. SVG artwork and notices live under `assets/`.
 
-Ngwg-files resolves local `cover` and `image` fields during Markdown parsing. `lib/urls.cjs` uses `filesUrl()` to apply the deployment prefix to published paths. It processes root-relative links, images, posters and `srcset` candidates before segmentation. Feed cards, article headers and sharing metadata use the same cover.
+Ngwg-files resolves local `cover` and `image` fields during Markdown parsing and applies `baseurl` to links, images, posters and `srcset` in the body before segmentation. `lib/urls.cjs` uses `filesUrl()` for template URLs. Ngwg-ext-seo resolves the cover URL for Open Graph.
 
 ## Navigation and page lifetime
 
@@ -37,10 +37,10 @@ Ngwg-files resolves local `cover` and `image` fields during Markdown parsing. `l
 
 The helper supplies `deployTasks` for `/page/N/cards.html`, complete continuation pages beyond Core’s article pagination and the search catalog. Core checks output conflicts and publishes the tasks in the site transaction. Both HTML layouts use `partial/cards.ejs`. The continuation routes stay outside the page collection. `src/feed.js` fetches card fragments as the reader approaches the end. Landscape places cards in the shortest row. Portrait uses intrinsic card heights. History restores batches, filters, ordering, layout and scroll position. Script-free links lead to complete HTML pages.
 
-The helper requests segmentation for regular reader pages through `filesRequestSegments()`. Ngwg-files handles posts directly. `partial/reader.ejs` reads the ordered URLs with `filesSegments()` and includes the remaining text in `<noscript>`. PJAX removes these fallback nodes before mounting a page. `src/reader.js` fetches up to four fragments concurrently and inserts them in order before enhancing headings, code, tabs, diagrams and images. Both loaders use `src/ui.js` for loading and retry controls.
+The helper requests segmentation for regular reader pages through `filesRequestSegments()`. Ngwg-files handles posts directly. `partial/reader.ejs` renders `page.htmlSegments.first`, reads the ordered URLs with `filesSegments()` and places `page.htmlSegments.remaining` in `<noscript>` for script-free reading. PJAX removes these fallback nodes before mounting a page. `src/reader.js` fetches up to four fragments concurrently and inserts them in order before enhancing headings, code, tabs, diagrams and images. Both loaders use `src/ui.js` for loading and retry controls.
 
 `src/search.js` reads `assets/explo-catalog.json`. It merges optional Ngwg-ext-search text by URL, retaining the public catalog’s visibility rules and content labels.
 
 ## Demo build
 
-`demo/package.json` and `demo/bun.lock` pin Ngwg Core and CLI from GitHub. `demo/build.ts` accepts a local `NGWG_CORE` checkout and passes the CLI plugin installer to Core. Both preview and static builds use the checked-out theme and share the four plugins pinned in `demo/ngwg.lock` and cached in `demo/.ngwg/plugins/`. The development server writes to a temporary directory outside the watched theme tree. Static builds write to `demo/public/`.
+`demo/package.json` and `demo/bun.lock` pin Ngwg Core and CLI from GitHub. `demo/build.ts` accepts a local `NGWG_CORE` checkout and passes the CLI plugin installer to Core. Preview and static builds use the same `demo/ngwg.yaml`, checked-out theme and plugins pinned in `demo/ngwg.lock`. Both write to `demo/public/`. Core watches for changes and Ngwg-files refreshes the CommonJS modules used by EJS.
