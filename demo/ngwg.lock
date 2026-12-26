@@ -24,7 +24,7 @@
     },
     "seo": {
       "url": "https://github.com/Ngwgers/Ngwg-ext-seo.git",
-      "commit": "6dcb062bf3b32dafdc0fed2e53ce4389f77a75e5",
+      "commit": "bb6b65931215fdfca67eaba50eb732fa2e480eb2",
       "version": "0.3.0"
     }
   },
