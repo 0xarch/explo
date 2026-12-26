@@ -10,8 +10,7 @@ function responsivePanel(selector, width, signal) {
   sync();
 }
 
-function tabs(container) {
-  const groups = new Map();
+function tabs(container, groups) {
   for (const group of all(".tabs-tabs-wrapper", container)) {
     const buttons = all(":scope > .tabs-tabs-header > button", group);
     const panes = all(":scope > .tabs-tabs-container > .tabs-tab-content", group);
@@ -40,7 +39,10 @@ function tabs(container) {
     if (!key) continue;
     if (!groups.has(key)) groups.set(key, []);
     const peers = groups.get(key);
+    const selected = peers[0]?.selectedTab?.dataset.id;
     peers.push(tabs);
+    const index = selected ? tabs.tabs.findIndex(tab => tab.dataset.id === selected) : -1;
+    if (index >= 0) tabs.selectedIndex = index;
     tabs.addEventListener("change", event => {
       const id = tabs.selectedTab?.dataset.id;
       if (event.target !== tabs || !id) return;
@@ -55,8 +57,9 @@ function tabs(container) {
 
 let mermaidReady;
 async function diagrams(container) {
-  const nodes = all("pre.mermaid", container);
+  const nodes = all("pre.mermaid:not([data-explo-diagram])", container);
   if (!nodes.length) return;
+  nodes.forEach(node => node.dataset.exploDiagram = "pending");
   try {
     mermaidReady ??= new Promise((resolve,reject) => {
       const script = make("script");
@@ -70,16 +73,18 @@ async function diagrams(container) {
     window.mermaid.initialize({ startOnLoad: false, securityLevel: "strict", theme: dark() ? "dark" : "neutral" });
     await window.mermaid.run({ nodes, suppressErrors: true });
   } catch {
+    nodes.forEach(node => delete node.dataset.exploDiagram);
     mermaidReady = null;
     if (container.isConnected) notify(t.error);
   }
 }
 
-function enhance(container) {
-  tabs(container);
+function enhance(container, groups) {
+  tabs(container, groups);
   diagrams(container);
   for (const code of all("pre > code", container)) {
     const pre = code.parentElement;
+    if (pre.parentElement.classList.contains("code")) continue;
     const box = make("div");
     box.className = "code";
     const header = make("div", code.className.match(/language-(\S+)/)?.[1] || "Code");
@@ -116,24 +121,31 @@ function enhance(container) {
 function outline(container, signal) {
   const panel = $(".toc");
   const nav = $("nav", panel);
-  const headings = all("h2[id],h3[id]", container);
-  panel.hidden = !headings.length;
-  const links = headings.map(heading => {
-    const link = make("a", heading.textContent);
-    link.href = "#" + encodeURIComponent(heading.id);
-    if (heading.tagName === "H3") link.className = "sub";
-    link.onclick = () => {
-      if (!matchMedia("(min-width:1200px)").matches) panel.open = false;
-    };
-    nav.append(link);
-    const anchor = make("a", "#");
-    anchor.href = link.href;
-    anchor.setAttribute("aria-label", "#" + heading.textContent);
-    anchor.className = "anchor";
-    heading.append(anchor);
-    return link;
-  });
-  let current = -1;
+  let headings = [], links = [], current = -1;
+  function refresh() {
+    headings = all("h2[id],h3[id]", container);
+    panel.hidden = !headings.length;
+    nav.replaceChildren();
+    current = -1;
+    links = headings.map(heading => {
+      const existing = $(":scope > .anchor", heading);
+      const text = [...heading.childNodes].filter(node => node !== existing).map(node => node.textContent).join("");
+      const link = make("a", text);
+      link.href = "#" + encodeURIComponent(heading.id);
+      if (heading.tagName === "H3") link.className = "sub";
+      link.onclick = () => {
+        if (!matchMedia("(min-width:1200px)").matches) panel.open = false;
+      };
+      nav.append(link);
+      const anchor = existing || make("a", "#");
+      anchor.href = link.href;
+      anchor.setAttribute("aria-label", "#" + text);
+      anchor.className = "anchor";
+      heading.append(anchor);
+      return link;
+    });
+    track();
+  }
   function track() {
     if (!links.length) return;
     const active = Math.max(0, headings.findLastIndex(el => el.getBoundingClientRect().top <= 132 && el.getClientRects().length));
@@ -143,10 +155,11 @@ function outline(container, signal) {
     current = active;
   }
   window.addEventListener("scroll", track, { passive:true, signal });
-  track();
+  refresh();
+  return refresh;
 }
 
-async function segments(container, { signal, loadText }) {
+async function segments(container, { signal, loadText }, refresh) {
   const marker = $("[data-explo-segments]",container);
   if (!marker) return;
   const paths = JSON.parse(marker.dataset.exploSegments).map(path => new URL(path,location.href));
@@ -162,6 +175,7 @@ async function segments(container, { signal, loadText }) {
       for (const next of all(".post-seg-end", fragment.content)) next.remove();
       marker.before(fragment.content);
       paths.splice(0, batch.length);
+      refresh();
     } catch {
       if (signal.aborted) return;
       await new Promise(resolve => {
@@ -196,8 +210,11 @@ export async function setupReader(container, page) {
     comments.hidden = true;
     comments.after(script);
   };
-  await segments(container, page);
-  if (signal.aborted) return;
-  enhance(container);
-  outline(container, signal);
+  const groups = new Map();
+  enhance(container, groups);
+  const refreshOutline = outline(container, signal);
+  await segments(container, page, () => {
+    enhance(container, groups);
+    refreshOutline();
+  });
 }

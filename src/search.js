@@ -6,9 +6,16 @@ async function catalog(dialog) {
     try {
       const data = JSON.parse(await fetchText(dialog.dataset.index));
       if (data.schema === "ngwg-ext-search-v1") {
-        const byPath = new Map(data.items.map(p => [root + p.url.replace(/^\/+/, ""), p]));
+        const key = path => {
+          const url = new URL(path, location.origin);
+          const base = new URL(root, location.origin).pathname.replace(/\/$/, "");
+          const route = base && url.pathname.startsWith(base + "/") ? url.pathname.slice(base.length) : url.pathname;
+          url.pathname = `${base}/${route.replace(/^\/+/, "")}` || "/";
+          return url.href;
+        };
+        const byPath = new Map(data.items.map(p => [key(p.url), p]));
         for (const item of items) {
-          const post = byPath.get(item.url);
+          const post = byPath.get(key(item.url));
           if (post) item.text += " " + post.content;
         }
       }

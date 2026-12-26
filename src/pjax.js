@@ -90,7 +90,7 @@ function createPage() {
 export function setupPjax(mount,closeMenu,reduced) {
   let page = createPage();
   function show(mounted,restore) {
-    const ready = mount(mounted);
+    const ready = mounted.ready = Promise.resolve(mount(mounted));
     if (restore != null) scrollTo(0,restore);
     else if (anchor()) return;
     const y = scrollY;
@@ -103,8 +103,7 @@ export function setupPjax(mount,closeMenu,reduced) {
   show(page);
   if (document.body.dataset.pjax !== 'true' || !window.fetch || !history.pushState) return;
 
-  // Hash-only entries belong to the same document. Keep the last scroll
-  // offset for each full navigation even if the user presses Back mid-fetch.
+  // Every history entry, including a fragment, owns its scroll position.
   let current = location.pathname + location.search;
   let sequence = Date.now();
   let key = sequence;
@@ -129,8 +128,9 @@ export function setupPjax(mount,closeMenu,reduced) {
     if ($('#drawer').open) closeMenu();
     if (pop && current === url.pathname + url.search) {
       page.stay();
-      if (url.hash) anchor();
-      else scrollTo(0,restore || 0);
+      if (restore != null) scrollTo(0,restore);
+      else if (url.hash) anchor();
+      else scrollTo(0,0);
       key = destination ?? ++sequence;
       if (destination == null) history.replaceState({ ...history.state, explo:key },'');
       document.body.removeAttribute('aria-busy');
@@ -206,8 +206,23 @@ export function setupPjax(mount,closeMenu,reduced) {
         for (const dialog of all('dialog[open]:not(#drawer)')) dialog.close();
         closeMenu();
       }
-      if (url.hash || link.getAttribute('href').startsWith('#')) return;
       event.preventDefault();
+      if (url.hash || link.getAttribute('href').startsWith('#')) {
+        if (url.href !== location.href) {
+          positions.set(key,scrollY);
+          key = ++sequence;
+          history.pushState({ ...history.state, explo:key },'',url);
+        }
+        if (!url.hash) scrollTo(0,0);
+        else if (!anchor()) {
+          const mounted = page;
+          const y = scrollY;
+          mounted.ready.then(() => {
+            if (!mounted.signal.aborted && y === scrollY) anchor();
+          });
+        }
+        return;
+      }
       if (location.hash) {
         positions.set(key,scrollY);
         key = ++sequence;
