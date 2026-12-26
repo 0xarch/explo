@@ -4,6 +4,7 @@ const sequence = doc ? chapters : posts;
 const index = page.meta.disable_adjacent ? -1 : sequence.findIndex(p => p.url === page.url);
 const neighbors = index < 0 ? [] : [sequence[index-1],sequence[index+1]];
 const comments = theme.comments;
+const outline = site.extra.explo.outlines.get(page.url);
 const segments = page.htmlSegments;
 const first = segments?.first ?? page.html ?? "";
 const html = first.replace(/^\s*<h1[^>]*>(.*?)<\/h1>/i, (all,text) => text.replace(/<[^>]*>/g,"") === heading ? "" : all); %>
@@ -20,7 +21,16 @@ const html = first.replace(/^\s*<h1[^>]*>(.*?)<\/h1>/i, (all,text) => text.repla
   </header>
 <% } %>
 <div class="reading <%= doc ? 'manual' : '' %>">
-  <details class="toc" hidden open><summary><%= t.toc %><%- icon("keyboard-arrow-down") %></summary><nav aria-label="<%= t.toc %>"></nav></details>
+  <% if (outline?.length) { %>
+    <details class="toc">
+      <summary><%= t.toc %><%- icon("keyboard-arrow-down") %></summary>
+      <nav aria-label="<%= t.toc %>">
+        <% for (const entry of outline) { %>
+          <a href="#<%= encodeURIComponent(entry.id) %>"<% if (entry.sub) { %> class="sub"<% } %>><%= entry.title %></a>
+        <% } %>
+      </nav>
+    </details>
+  <% } %>
   <div class="chapter">
     <div class="line trail">
       <% if (!doc && timeline && page.url.startsWith(timeline.url) && page.url !== timeline.url) { %>

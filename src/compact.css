@@ -1,6 +1,5 @@
 @media (min-width:1200px) {
   .toc>summary { padding-block:6px }
-  .reading:not(:has(.toc:not([hidden]))) { grid-template-columns:minmax(0,800px); grid-template-areas:"article" }
 }
 @media (max-width:1199px) {
   .reading { grid-template-areas:"toc" "article"; grid-template-columns:minmax(0,800px); gap:18px }
@@ -13,6 +12,7 @@
   .actions:has(a:nth-child(3)) .pill:first-child { flex-basis:100%; justify-content:center }
   .actions:has(a:nth-child(3)) .tonal { flex:1; justify-content:center; white-space:nowrap }
 }
+.reading:not(:has(> .toc)) { grid-template-columns:minmax(0,800px); grid-template-areas:"article" }
 @media (max-width:839px) {
   :root { --pad:16px }
   main { padding-top:0 }

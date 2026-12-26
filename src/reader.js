@@ -1,15 +1,6 @@
 import "@m3e/web/tabs";
 import { $, all, make, root, t, copy, dark, notify, loading, retry } from "./ui.js";
 
-function responsivePanel(selector, width, signal) {
-  const panel = $(selector);
-  if (!panel) return;
-  const query = matchMedia("(min-width: " + width + "px)");
-  const sync = () => panel.open = query.matches;
-  query.addEventListener("change", sync, { signal });
-  sync();
-}
-
 function tabs(container, groups) {
   for (const group of all(".tabs-tabs-wrapper", container)) {
     const buttons = all(":scope > .tabs-tabs-header > button", group);
@@ -119,39 +110,39 @@ function enhance(container, groups) {
 }
 
 function outline(container, signal) {
-  const panel = $(".toc");
-  const nav = $("nav", panel);
-  let headings = [], links = [], current = -1;
+  const panel = $(".reading > .toc");
+  if (!panel) return;
+  const wide = matchMedia("(min-width:1200px)");
+  const sync = () => panel.open = wide.matches;
+  wide.addEventListener("change", sync, { signal });
+  sync();
+  const links = new Map(all("nav a", panel).map(link => [decodeURIComponent(link.hash.slice(1)), link]));
+  panel.addEventListener("click", event => {
+    if (!wide.matches && event.target.closest("a")) panel.open = false;
+  });
+  let headings, current;
   function refresh() {
+    // The outline already includes headings in fragments that haven't arrived yet.
     headings = all("h2[id],h3[id]", container);
-    panel.hidden = !headings.length;
-    nav.replaceChildren();
-    current = -1;
-    links = headings.map(heading => {
-      const existing = $(":scope > .anchor", heading);
-      const text = [...heading.childNodes].filter(node => node !== existing).map(node => node.textContent).join("");
-      const link = make("a", text);
-      link.href = "#" + encodeURIComponent(heading.id);
-      if (heading.tagName === "H3") link.className = "sub";
-      link.onclick = () => {
-        if (!matchMedia("(min-width:1200px)").matches) panel.open = false;
-      };
-      nav.append(link);
-      const anchor = existing || make("a", "#");
-      anchor.href = link.href;
-      anchor.setAttribute("aria-label", "#" + text);
+    for (const heading of headings) {
+      if ($(":scope > .anchor", heading)) continue;
+      const link = links.get(heading.id);
+      if (!link) continue;
+      const anchor = make("a", "#");
+      anchor.href = link.hash;
+      anchor.setAttribute("aria-label", "#" + link.textContent);
       anchor.className = "anchor";
       heading.append(anchor);
-      return link;
-    });
+    }
     track();
   }
   function track() {
-    if (!links.length) return;
-    const active = Math.max(0, headings.findLastIndex(el => el.getBoundingClientRect().top <= 132 && el.getClientRects().length));
+    if (!headings.length) return;
+    const heading = headings.findLast(el => el.getBoundingClientRect().top <= 132 && el.getClientRects().length) || headings[0];
+    const active = links.get(heading.id);
     if (active === current) return;
-    links[current]?.removeAttribute("aria-current");
-    links[active].setAttribute("aria-current", "location");
+    current?.removeAttribute("aria-current");
+    active?.setAttribute("aria-current", "location");
     current = active;
   }
   window.addEventListener("scroll", track, { passive:true, signal });
@@ -193,7 +184,6 @@ async function segments(container, { signal, loadText }, refresh) {
 
 export async function setupReader(container, page) {
   const { signal } = page;
-  responsivePanel(".toc", 1200, signal);
   $("#share").onclick = () => copy(location.href);
   const comments = $("#comments");
   if (comments) comments.onclick = () => {
@@ -215,6 +205,6 @@ export async function setupReader(container, page) {
   const refreshOutline = outline(container, signal);
   await segments(container, page, () => {
     enhance(container, groups);
-    refreshOutline();
+    refreshOutline?.();
   });
 }

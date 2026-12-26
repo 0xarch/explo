@@ -1,7 +1,28 @@
+import { parseFragment } from "parse5";
 import content from "../../lib/collections.cjs";
 import urls from "../../lib/urls.cjs";
 
+// Read the final Markdown IDs and decoded text once, before Ngwg-files splits the body.
+function outline(html) {
+  const entries = [];
+  if (!/<h[23]\b/i.test(html)) return entries;
+  function text(node) {
+    if (node.nodeName === "#text") return node.value;
+    if (node.tagName === "img") return node.attrs.find(attr => attr.name === "alt")?.value || "";
+    return node.childNodes?.map(text).join("") || "";
+  }
+  function visit(node) {
+    if (node.tagName === "h2" || node.tagName === "h3") {
+      const id = node.attrs.find(attr => attr.name === "id")?.value;
+      if (id) entries.push({ id, title:text(node).trim() || id, sub:node.tagName === "h3" });
+    } else node.childNodes?.forEach(visit);
+  }
+  visit(parseFragment(html));
+  return entries;
+}
+
 function prepareContent(h,site,path) {
+  const outlines = new Map();
   // Keep classification and neighbor changes local to this build.
   function prepare(p) {
     const page = { ...p, meta:{ ...p.meta } };
@@ -13,6 +34,7 @@ function prepareContent(h,site,path) {
     }
     // The blog introduction is part of the feed and has no reader to load fragments.
     if (page.meta.layout === "blog") h.filesRequestUnsegmented(page.url);
+    else outlines.set(page.url,outline(page.html));
     return page;
   }
   site.pages = site.pages.map(prepare);
@@ -36,6 +58,7 @@ function prepareContent(h,site,path) {
       if (!index[name].length) delete index[name];
     }
   }
+  return outlines;
 }
 
 function overviews(ctx,site,data,path,claimed) {
@@ -76,7 +99,7 @@ const helper = {
     const { theme, translations:t } = ctx;
     const { per_page:size, docs:{ path } } = theme;
     if (!Number.isSafeInteger(size) || size < 1) throw Error("Explo per_page must be a positive integer");
-    prepareContent(ctx.helpers,site,path);
+    const outlines = prepareContent(ctx.helpers,site,path);
     const data = content.collections(site.pages,path,t.uncategorized);
     const claimed = new Set([...site.pages,...site.posts,...site.hiddenPosts].map(p => p.url.replace(/\/*$/,"/")));
     overviews(ctx,site,data,path,claimed);
@@ -84,7 +107,7 @@ const helper = {
     const total = Math.max(1,Math.ceil(feed.length / size));
     const postBatches = Math.max(1,Math.ceil(site.posts.length / size));
     const tints = content.highlights(feed,theme.highlight);
-    const explo = { ...data, posts:site.posts, feed, notes:new Set(data.updates), tints, size, total };
+    const explo = { ...data, posts:site.posts, feed, notes:new Set(data.updates), outlines, tints, size, total };
     const deployTasks = [];
     if (theme.search.enabled) deployTasks.push(catalog(ctx.helpers,site,explo,path,t));
     // Core supplies the full HTML routes covered by its article pagination.

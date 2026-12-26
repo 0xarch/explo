@@ -50,7 +50,9 @@
 .term button[aria-expanded=true] .icon { transform:rotate(180deg) }
 .fallback details a { display:block; padding:8px }
 body { transition:padding-left .3s cubic-bezier(.2,0,0,1) }
-body.expanded { padding-left:calc(var(--rail) + var(--panel)) }
+@media (min-width:1200px) {
+  body.expanded { padding-left:calc(var(--rail) + var(--panel)) }
+}
 @media (min-width:840px) {
   .panel-host { border-left:1px solid color-mix(in srgb,var(--line) 48%,transparent) }
   .panel>.line { display:none }

@@ -46,7 +46,7 @@ const fullLoad = page.htmlSegments?.remaining.some(part => /<script\b/i.test(par
   <% } %>
 </head>
 <% if (primary) { %>
-<body data-pjax="<%= theme.pjax !== false %>" data-root="<%= url('/') %>" data-hero="<%= url(theme.hero.image || '/assets/inlet.svg') %>" data-strings="<%= JSON.stringify(t) %>">
+<body<% if (nav[selection.owner]?.groups) { %> class="expanded"<% } %> data-pjax="<%= theme.pjax !== false %>" data-root="<%= url('/') %>" data-hero="<%= url(theme.hero.image || '/assets/inlet.svg') %>" data-strings="<%= JSON.stringify(t) %>">
   <a class="skip pill" href="#main"><%= t.skip %></a>
   <% if (theme.announcement) { %><div class="notice"><%= theme.announcement %></div><% } %>
   <%- partial("navigation", { brand }) %>

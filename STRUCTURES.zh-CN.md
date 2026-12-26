@@ -42,7 +42,9 @@ Ngwg-files 在解析 Markdown 时处理本地 `cover` 和 `image`，在分段前
 
 插件通过 `deployTasks` 提交 `/page/N/cards.html`、超出 Core 文章分页范围的完整续页和搜索目录。Core 检查输出冲突，在同一个站点输出事务中发布。两类 HTML 布局共用 `partial/cards.ejs`。续页独立于站点页面集合。`src/feed.js` 观察信息流末端，按需加载卡片片段。横屏向最短的行追加卡片，竖屏按卡片实际高度排列。返回时恢复批次、筛选、排序、布局和滚动位置。无脚本链接指向完整续页。
 
-完整页面直接包含全文。只有 PJAX 变体申请分段。博客列表的引言不经过阅读器，始终保持完整。对于分段响应，`partial/reader.ejs` 输出 `page.htmlSegments.first` 和有序的 `page.htmlSegments.urls`。`src/reader.js` 每批并发获取至多四个片段，按顺序插入后处理目录、代码、选项卡、图表和图片。两种加载流程共用 `src/ui.js` 的状态提示与重试控件。
+内容插件在分段前使用 `parse5` 从完整 HTML 中提取二级和三级标题，按页面 URL 将标题 ID 和纯文本存入 `site.extra.explo.outlines`。阅读器模板为完整页面和 PJAX 专用页渲染相同的全文目录。没有符合条件的标题时，正文使用单栏布局。页面模板标记需要常驻导航面板的路由，宽屏首屏布局为面板预留空间。
+
+完整页面直接包含全文。只有 PJAX 变体申请分段。博客列表的引言不经过阅读器，始终保持完整。对于分段响应，`partial/reader.ejs` 输出 `page.htmlSegments.first` 和有序的 `page.htmlSegments.urls`。`src/reader.js` 每批并发获取至多四个片段，按顺序插入，将已加载的标题与目录链接匹配以跟踪阅读位置，并处理代码、选项卡、图表和图片。两种加载流程共用 `src/ui.js` 的状态提示与重试控件。
 
 `src/search.js` 读取 `assets/explo-catalog.json`，按 URL 合并可选的 Ngwg-ext-search 正文，保留公开目录的可见性规则与内容类型。
 
