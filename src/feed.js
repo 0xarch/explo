@@ -4,6 +4,7 @@ import { $, all, t, make, loading, retry, root } from './ui.js';
 // without restarting the previous step or rounding away small deltas.
 function wheelPan(cards, signal) {
   const reduced = matchMedia('(prefers-reduced-motion:reduce)');
+  const bar = $('.bar');
   const steps = [];
   let frame, target;
   function stop() {
@@ -35,10 +36,28 @@ function wheelPan(cards, signal) {
       if ((dx < 0 && cards.scrollLeft < 1) || (dx > 0 && cards.scrollLeft >= limit - 1)) event.preventDefault();
       return;
     }
-    if (!event.deltaY) return;
-    const unit = mode === WheelEvent.DOM_DELTA_PAGE ? cards.clientWidth :
+    if (!event.deltaY || limit <= 1) return;
+    // Keep vertical scrolling native until both edges clear the viewport
+    // and the sticky toolbar. A large notch can skip that interval entirely.
+    const box = cards.getBoundingClientRect();
+    const top = bar.offsetHeight;
+    const bottom = document.documentElement.clientHeight;
+    const inView = box.top >= top - 1 && box.bottom <= bottom + 1;
+    const unit = mode === WheelEvent.DOM_DELTA_PAGE ? (inView ? cards.clientWidth : bottom) :
       mode === WheelEvent.DOM_DELTA_LINE ? parseFloat(getComputedStyle(cards).lineHeight) : 1;
     const delta = event.deltaY * unit;
+    if (!inView) {
+      stop();
+      const down = delta > 0;
+      const near = down ? box.bottom - bottom : top - box.top;
+      const far = down ? box.top - top : bottom - box.bottom;
+      const canPan = down ? cards.scrollLeft < limit - 1 : cards.scrollLeft > 1;
+      if (canPan && near > 0 && far >= near && Math.abs(delta) > far) {
+        event.preventDefault();
+        scrollBy(0,(down ? 1 : -1) * Math.ceil(near));
+      }
+      return;
+    }
     if (steps.length && steps[0].distance * delta < 0) stop();
     const start = steps.length ? target : cards.scrollLeft;
     target = Math.max(0,Math.min(limit,start + delta));
