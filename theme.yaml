@@ -12,6 +12,9 @@ plugins:
 description: "An expressive documentation and blog theme for Ngwg"
 default_language: en_US
 per_page: 6
+highlight:
+  type: update
+  tint: [primary_container]
 layouts:
   index: index
   page: page

@@ -110,7 +110,7 @@ export function setupFeed(signal, hydrate) {
       const width = cards.clientWidth;
       const lanes = Math.min(visible.length || 1,innerHeight >= 1240 ? 3 : innerHeight >= 700 ? 2 : 1);
       const base = Math.min(420,Math.max(310,width * .22));
-      const height = Math.min(304,Math.max(232,innerHeight * .28));
+      const height = Math.min(304,Math.max(252,innerHeight * .28));
       const cursor = Array(lanes).fill(1);
       cards.style.setProperty('--lanes',lanes);
       cards.style.setProperty('--card-height',height + 'px');
@@ -196,7 +196,7 @@ export function setupFeed(signal, hydrate) {
       const doc = new DOMParser().parseFromString(html,'text/html');
       const feed = $('#feed',doc);
       if (!feed || feed.dataset.root !== root || Number(feed.dataset.batch) !== batch + 1) throw Error('Missing feed');
-      const incoming = all(':scope > a.card',feed);
+      const incoming = all(':scope > .card',feed);
       if (!incoming.length) throw Error('Empty feed');
       end.before(...incoming);
       for (const card of incoming) {

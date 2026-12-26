@@ -31,7 +31,7 @@ a,button,input,select,summary { color:inherit; font:inherit; -webkit-tap-highlig
 button,select,summary { cursor:pointer }
 button,select,input { border:0; background:transparent }
 a { text-decoration:none }
-a,button,summary,select { transition:background-color .2s,color .2s,border-radius var(--spring),transform var(--spring) }
+a,button,summary,select,.card { transition:background-color .2s,color .2s,border-radius var(--spring),transform var(--spring) }
 button,.github,.tools a {
   display:inline-flex; align-items:center; justify-content:center;
   min-width:48px; min-height:48px; border-radius:100px; padding:0;
@@ -55,7 +55,7 @@ button.icon-toggle { width:48px; height:48px; border:1px solid var(--line); over
 .wrap { margin-inline:var(--pad) }
 main { min-height:calc(100svh - 250px); padding-top:var(--pad) }
 main:focus { outline:0 }
-.line,.actions,.pill,.line a,.meta,.meta span,footer,footer a,.filters,.feed-tools,.types,.byline {
+.line,.actions,.pill,.line a,.meta,.meta span,footer,footer a,.filters,.feed-tools,.types,.card-actions,.card-actions span,.read-action {
   display:flex; align-items:center;
 }
 .line { justify-content:space-between; gap:12px }

@@ -109,7 +109,8 @@ const helper = {
     const feed = [...site.posts,...data.updates].sort(content.recent);
     const total = Math.max(1,Math.ceil(feed.length / size));
     const postBatches = Math.max(1,Math.ceil(site.posts.length / size));
-    const explo = { ...data, posts:site.posts, feed, notes:new Set(data.updates), size, total };
+    const tints = content.highlights(feed,theme.highlight);
+    const explo = { ...data, posts:site.posts, feed, notes:new Set(data.updates), tints, size, total };
     const deployTasks = [];
     if (theme.search.enabled) deployTasks.push(catalog(ctx.helpers,site,explo,path,t));
     // Core supplies the full HTML routes covered by its article pagination.

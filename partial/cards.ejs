@@ -2,8 +2,8 @@
   <% for (const [i,p] of items.entries()) {
     const note = notes?.has(p), cats = taxonomy(p,'categories');
     const label = note ? t.update : cats[0] || taxonomy(p,'tags')[0] || t.posts;
-    const art = coverUrl(p); %>
-    <a class="card <%= note ? 'note' : 'post' %>" href="<%= url(p.url) %>" data-type="<%= note ? 'note' : 'post' %>" <% if (categories.length) { %>data-categories="<%= JSON.stringify(cats) %>" <% } %>data-date="<%= stamp(p) %>">
+    const art = coverUrl(p), tint = site.extra.explo.tints.get(p.url) || 'outline'; %>
+    <article class="card <%= note ? 'note' : 'post' %>" data-type="<%= note ? 'note' : 'post' %>" <% if (categories.length) { %>data-categories="<%= JSON.stringify(cats) %>" <% } %>data-date="<%= stamp(p) %>">
       <% if (art) { %><img alt="" src="<%= art %>" loading="<%= i < 3 ? 'eager' : 'lazy' %>"><% } %>
       <div class="summary">
         <div class="meta">
@@ -13,12 +13,14 @@
         </div>
         <h3><%= title(p) %></h3>
         <p><%= p.meta.description || h.excerpt(p, note ? 290 : 160) %></p>
-        <div class="byline">
-          <% if (note && p.meta.location) { %><%- icon('location-on-outline') %><%= p.meta.location %>
-          <% } else if (!note) { %><%= h.readingTime(p) %> <%= t.minutes %><% } %>
-          <%- icon('arrow-outward') %>
+        <div class="card-actions">
+          <% if (note && p.meta.location) { %><span><%- icon('location-on-outline') %><%= p.meta.location %></span>
+          <% } else if (!note) { %><span><%= h.readingTime(p) %> <%= t.minutes %></span><% } %>
+          <a class="read-action tinted" href="<%= url(p.url) %>" data-color="<%= tint.replace('_','-') %>" aria-label="<%= t.read %> <%= title(p) %>">
+            <%= t.read %><%- icon('arrow-outward') %>
+          </a>
         </div>
       </div>
-    </a>
+    </article>
   <% } %>
 </div>

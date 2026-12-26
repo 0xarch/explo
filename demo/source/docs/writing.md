@@ -45,7 +45,31 @@ Create `source/updates/index.md` with `title: Updates` and `layout: updates`. Sa
 
 ## Browse the feed
 
-In landscape, scroll sideways or turn the mouse wheel over the cards. At either end the wheel scrolls the page. In portrait, scroll down to load more. Choose Newest first or Oldest first to sort the full feed. The arrow controls move the landscape feed. List view follows the page vertically in either orientation. Open an article and use Back to return to the same position.
+In landscape, cards with covers have extra room for a square image. Scroll sideways or turn the mouse wheel over the cards. At either end the wheel scrolls the page. In portrait, scroll down to load more. Choose Newest first or Oldest first to sort the full feed. The arrow controls move the landscape feed. List view follows the page vertically in either orientation. Open an article and use Back to return to the same position.
+
+## Highlight reading buttons
+
+By default the newest update has a filled Read button in the primary container color. To highlight the three most recent entries across posts and updates, put this under `theme.explo` in `ngwg.yaml`.
+
+```yaml
+highlight:
+  type: all
+  tint: [primary_container, secondary_container, tertiary_container]
+```
+
+Use `post` for articles, `update` for updates or `all` for both. Each color applies once, in publication order from newest to oldest. Pinning, filtering, changing the sort order and loading more cards keep each color with its entry. An empty list `tint: []` turns off automatic highlighting.
+
+Choose `primary`, `secondary`, `tertiary`, `primary_container`, `secondary_container`, `tertiary_container`, `surface` or `outline`. The button uses matching text and icon colors in both light and dark modes.
+
+To choose one entry’s color, set a single `tint` in its front matter. This works even for entries outside the automatic selection. Use `tint: outline` to keep the default outlined button. An override leaves the other entries’ colors in place.
+
+```yaml
+---
+title: Before the wind picked up
+date: 2026-06-16 17:20
+tint: tertiary
+---
+```
 
 ## Choose destinations
 
