@@ -17,7 +17,7 @@
           <% if (note && p.meta.location) { %><span><%- icon('location-on-outline') %><%= p.meta.location %></span>
           <% } else if (!note) { %><span><%= h.readingTime(p) %> <%= t.minutes %></span><% } %>
           <a class="read-action tinted" href="<%= url(p.url) %>" data-color="<%= tint.replace('_','-') %>" aria-label="<%= t.read %> <%= title(p) %>">
-            <%= t.read %><%- icon('arrow-outward') %>
+            <%- icon('arrow-outward') %>
           </a>
         </div>
       </div>

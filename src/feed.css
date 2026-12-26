@@ -72,7 +72,8 @@
 .meta .icon,.card-actions .icon { width:18px; height:18px }
 .card .meta time { margin-left:auto }
 .card-actions { margin-top:22px }
-.read-action { gap:8px; margin-left:auto; padding:0 14px 0 18px; min-height:40px; border-radius:24px; font-weight:570 }
+.read-action { margin-left:auto; flex:none; justify-content:center; width:40px; height:40px; border-radius:50% }
+.read-action .icon { width:22px; height:22px }
 /* One focusable link, with the entire card as its pointer target. */
 .read-action::after { content:''; position:absolute; inset:0 }
 .read-action:hover { border-radius:14px }

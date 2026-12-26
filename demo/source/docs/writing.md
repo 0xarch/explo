@@ -49,7 +49,7 @@ In landscape, cards with covers have extra room for a square image. Scroll sidew
 
 ## Highlight reading buttons
 
-By default the newest update has a filled Read button in the primary container color. To highlight the three most recent entries across posts and updates, put this under `theme.explo` in `ngwg.yaml`.
+By default the newest update has a filled arrow button in the primary container color. To highlight the three most recent entries across posts and updates, put this under `theme.explo` in `ngwg.yaml`.
 
 ```yaml
 highlight:
@@ -59,7 +59,7 @@ highlight:
 
 Use `post` for articles, `update` for updates or `all` for both. Each color applies once, in publication order from newest to oldest. Pinning, filtering, changing the sort order and loading more cards keep each color with its entry. An empty list `tint: []` turns off automatic highlighting.
 
-Choose `primary`, `secondary`, `tertiary`, `primary_container`, `secondary_container`, `tertiary_container`, `surface` or `outline`. The button uses matching text and icon colors in both light and dark modes.
+Choose `primary`, `secondary`, `tertiary`, `primary_container`, `secondary_container`, `tertiary_container`, `surface` or `outline`. The arrow uses a matching icon color in both light and dark modes.
 
 To choose one entry’s color, set a single `tint` in its front matter. This works even for entries outside the automatic selection. Use `tint: outline` to keep the default outlined button. An override leaves the other entries’ colors in place.
 
