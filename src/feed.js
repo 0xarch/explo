@@ -1,4 +1,4 @@
-import { $, all, t, make, fetchText, loading, retry, root } from './ui.js';
+import { $, all, t, make, loading, retry, root } from './ui.js';
 
 // Ease each wheel notch independently. Overlapping steps add their motion
 // without restarting the previous step or rounding away small deltas.
@@ -59,7 +59,7 @@ function wheelPan(cards, signal) {
   return stop;
 }
 
-export function setupFeed(signal, hydrate) {
+export function setupFeed({ signal, loadText }, hydrate) {
   const cards = $('#feed');
   const list = all('.card',cards);
   const view = $('#view');
@@ -191,7 +191,7 @@ export function setupFeed(signal, hydrate) {
     do {
       const url = new URL(next,location.href);
       if (url.origin !== location.origin || !url.pathname.startsWith(root)) throw Error('Invalid continuation');
-      const html = await loading(end,signal,() => fetchText(url,signal));
+      const html = await loading(end,signal,() => loadText(url));
       if (signal.aborted) return;
       const doc = new DOMParser().parseFromString(html,'text/html');
       const feed = $('#feed',doc);

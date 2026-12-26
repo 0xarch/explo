@@ -97,10 +97,12 @@ body.expanded { padding-left:calc(var(--rail) + var(--panel)) }
   .return { display:flex }
 }
 @media (prefers-reduced-motion:no-preference) {
-  #main { view-transition-name:content }
-  ::view-transition-old(root),::view-transition-new(root) { animation:none; mix-blend-mode:normal }
+  /* Snapshot only the outgoing content. The live page remains clickable. */
+  :root { view-transition-name:none }
+  #main.leaving { view-transition-name:content }
+  ::view-transition { pointer-events:none }
   ::view-transition-old(content) { animation:leave .15s ease-in both }
-  ::view-transition-new(content),.arriving { animation:arrive .32s cubic-bezier(.2,.9,.23,1) both }
+  .arriving { animation:arrive .32s cubic-bezier(.2,.9,.23,1) both }
   @keyframes leave { to { opacity:0; transform:translateY(-6px) } }
   @keyframes arrive { from { opacity:0; transform:translateY(16px) } }
   body[aria-busy=true]::after { content:''; position:fixed; inset:var(--bar) auto auto 0; height:3px; width:36%; background:var(--primary); z-index:10; animation:travel 1.2s ease infinite .15s both }

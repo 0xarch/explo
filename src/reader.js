@@ -1,5 +1,5 @@
 import "@m3e/web/tabs";
-import { $, all, make, root, t, copy, dark, fetchText, notify, loading, retry } from "./ui.js";
+import { $, all, make, root, t, copy, dark, notify, loading, retry } from "./ui.js";
 
 function responsivePanel(selector, width, signal) {
   const panel = $(selector);
@@ -146,7 +146,7 @@ function outline(container, signal) {
   track();
 }
 
-async function segments(container, signal) {
+async function segments(container, { signal, loadText }) {
   const marker = $("[data-explo-segments]",container);
   if (!marker) return;
   const paths = JSON.parse(marker.dataset.exploSegments).map(path => new URL(path,location.href));
@@ -155,7 +155,7 @@ async function segments(container, signal) {
   while (paths.length) {
     try {
       const batch = paths.slice(0, 4);
-      const html = await loading(marker, signal, () => Promise.all(batch.map(path => fetchText(path, signal))));
+      const html = await loading(marker, signal, () => Promise.all(batch.map(loadText)));
       if (signal.aborted) return;
       const fragment = make("template");
       fragment.innerHTML = html.join("");
@@ -177,7 +177,8 @@ async function segments(container, signal) {
   marker.remove();
 }
 
-export async function setupReader(container, signal) {
+export async function setupReader(container, page) {
+  const { signal } = page;
   responsivePanel(".toc", 1200, signal);
   $("#share").onclick = () => copy(location.href);
   const comments = $("#comments");
@@ -195,7 +196,7 @@ export async function setupReader(container, signal) {
     comments.hidden = true;
     comments.after(script);
   };
-  await segments(container, signal);
+  await segments(container, page);
   if (signal.aborted) return;
   enhance(container);
   outline(container, signal);

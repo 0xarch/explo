@@ -1,4 +1,4 @@
-import { $, all, root } from './ui.js';
+import { $, all, fetchText, root } from './ui.js';
 
 const pageMeta = 'meta[name]:not([name=viewport]), meta[property], link[rel=canonical], script[type="application/ld+json"]';
 function syncShell(next) {
@@ -29,14 +29,75 @@ function syncShell(next) {
 }
 
 function anchor() {
-  if (!location.hash) return;
-  try { document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView(); } catch {}
+  if (!location.hash) return true;
+  try {
+    const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    target?.scrollIntoView();
+    return !!target;
+  } catch { return true; }
+}
+
+// A slow page can occupy every connection to the origin. Suspend its work
+// before requesting HTML, keeping the visible page usable if the reader stays.
+function createPage() {
+  const lifetime = new AbortController();
+  let transfers = new AbortController();
+  let paused, resume;
+  const sources = [];
+  function pause() {
+    if (paused) return;
+    paused = new Promise(resolve => { resume = resolve; });
+    transfers.abort();
+    for (const image of all('#main img')) {
+      if (image.complete) continue;
+      const picture = image.closest('picture');
+      const nodes = picture ? all('source,img',picture) : [image];
+      for (const node of nodes) for (const attr of ['srcset','src']) {
+        if (!node.hasAttribute(attr)) continue;
+        sources.push([node,attr,node.getAttribute(attr)]);
+        node.removeAttribute(attr);
+      }
+    }
+  }
+  function stay() {
+    if (!paused) return;
+    for (const [node,attr,value] of sources) node.setAttribute(attr,value);
+    sources.length = 0;
+    transfers = new AbortController();
+    paused = null;
+    resume();
+  }
+  function abort() {
+    lifetime.abort();
+    transfers.abort();
+    resume?.();
+  }
+  async function loadText(url) {
+    for (;;) {
+      lifetime.signal.throwIfAborted();
+      if (paused) { await paused; continue; }
+      const { signal } = transfers;
+      try { return await fetchText(url,signal); }
+      catch (error) { if (!signal.aborted) throw error; }
+    }
+  }
+  return { signal:lifetime.signal, loadText, pause, stay, abort };
 }
 
 export function setupPjax(mount,closeMenu,reduced) {
-  let page = new AbortController();
-  const initial = page;
-  Promise.resolve(mount(page.signal)).then(() => { if (!initial.signal.aborted) anchor(); });
+  let page = createPage();
+  function show(mounted,restore) {
+    const ready = mount(mounted);
+    if (restore != null) scrollTo(0,restore);
+    else if (anchor()) return;
+    const y = scrollY;
+    Promise.resolve(ready).then(() => {
+      if (mounted.signal.aborted || y !== scrollY) return;
+      if (restore != null) scrollTo(0,restore);
+      else anchor();
+    });
+  }
+  show(page);
   if (document.body.dataset.pjax !== 'true' || !window.fetch || !history.pushState) return;
 
   // Hash-only entries belong to the same document. Keep the last scroll
@@ -64,6 +125,7 @@ export function setupPjax(mount,closeMenu,reduced) {
     for (const dialog of all('dialog[open]:not(#drawer)')) dialog.close();
     if ($('#drawer').open) closeMenu();
     if (pop && current === url.pathname + url.search) {
+      page.stay();
       if (url.hash) anchor();
       else scrollTo(0,restore || 0);
       key = destination ?? ++sequence;
@@ -72,6 +134,7 @@ export function setupPjax(mount,closeMenu,reduced) {
       return;
     }
     document.body.setAttribute('aria-busy','true');
+    page.pause();
     try {
       const timeout = setTimeout(() => {
         if (!signal.aborted) {
@@ -79,12 +142,15 @@ export function setupPjax(mount,closeMenu,reduced) {
           location.assign(url.href);
         }
       },15000);
-      const response = await fetch(url,{ signal, headers:{ Accept:'text/html' } }).finally(() => clearTimeout(timeout));
-      if (!response.ok || !response.headers.get('content-type')?.includes('text/html')) throw Error('HTML unavailable');
-      const target = new URL(response.url);
-      if (target.origin !== location.origin || !target.pathname.startsWith(root)) throw Error('Outside this site');
-      target.hash = url.hash;
-      const next = new DOMParser().parseFromString(await response.text(),'text/html');
+      let target, next;
+      try {
+        const response = await fetch(url,{ signal, priority:'high', headers:{ Accept:'text/html' } });
+        if (!response.ok || !response.headers.get('content-type')?.includes('text/html')) throw Error('HTML unavailable');
+        target = new URL(response.url);
+        if (target.origin !== location.origin || !target.pathname.startsWith(root)) throw Error('Outside this site');
+        target.hash = url.hash;
+        next = new DOMParser().parseFromString(await response.text(),'text/html');
+      } finally { clearTimeout(timeout); }
       const main = $('#main[data-kind]',next);
       // DOMParser expands noscript markup into nodes, duplicating the IDs of
       // headings and footnotes that the reader loads from later segments.
@@ -94,7 +160,7 @@ export function setupPjax(mount,closeMenu,reduced) {
       const swap = () => {
         if (signal.aborted) return;
         page.abort();
-        page = new AbortController();
+        page = createPage();
         key = destination ?? ++sequence;
         if (pop) history.replaceState({ ...history.state, explo:key },'',target);
         else history.pushState({ explo:key },'',target);
@@ -102,23 +168,17 @@ export function setupPjax(mount,closeMenu,reduced) {
         syncShell(next);
         $('#main').replaceWith(main);
         main.focus({ preventScroll:true });
-        const ready = mount(page.signal);
-        scrollTo(0,restore ?? 0);
-        const mounted = page;
-        Promise.resolve(ready).then(() => {
-          if (mounted.signal.aborted) return;
-          if (restore != null) scrollTo(0,restore);
-          else anchor();
-        });
+        if (restore == null) scrollTo(0,0);
+        show(page,restore);
+        if (!reduced.matches) main.classList.add('arriving');
       };
       if (signal.aborted) return;
       if (!reduced.matches && document.startViewTransition) {
+        const old = $('#main');
+        old.classList.add('leaving');
         transition = document.startViewTransition(swap);
-        await transition.updateCallbackDone;
-      } else {
-        swap();
-        if (!reduced.matches) main.classList.add('arriving');
-      }
+        await transition.updateCallbackDone.finally(() => old.classList.remove('leaving'));
+      } else swap();
     } catch {
       if (!signal.aborted) location.assign(url.href);
     } finally {
@@ -133,6 +193,7 @@ export function setupPjax(mount,closeMenu,reduced) {
     if (url.origin !== location.origin || !url.pathname.startsWith(root) || !/\/$|\.html?$|\/[^/.]+$/i.test(url.pathname)) return;
     if (url.pathname + url.search === current) {
       request?.abort();
+      page.stay();
       document.body.removeAttribute('aria-busy');
       if (link.closest('dialog,#rail')) {
         for (const dialog of all('dialog[open]:not(#drawer)')) dialog.close();

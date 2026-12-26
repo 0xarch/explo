@@ -85,13 +85,13 @@ function ripple(host) {
   host.append(effect);
   effect.attach(host);
 }
-function mount(signal) {
+function mount(page) {
   applyPalette();
   navigation.pageChanged();
   all('.pill,.card,.switches button,.types button,.find,.chips a,.chips button').forEach(ripple);
   progress = $('#progress');
   scrollState();
-  if ($('.cards')) return setupFeed(signal,ripple);
-  if ($('.reading')) return setupReader($('.reading .prose'),signal);
+  if ($('.cards')) return setupFeed(page,ripple);
+  if ($('.reading')) return setupReader($('.reading .prose'),page);
 }
 setupPjax(mount,navigation.close,reduced);
