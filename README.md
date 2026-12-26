@@ -21,11 +21,12 @@ Open [localhost on port 4610](http://127.0.0.1:4610/) and edit a file in [demo/s
 
 ## Use Explo on your site
 
-With [Ngwg CLI](https://github.com/Ngwgers/Ngwg-cli) 0.3.x, set the active theme and add its source in your site's `ngwg.yaml`. Keep your other settings. Explo uses the default `files` and `feature` plugins.
+With [Ngwg CLI](https://github.com/Ngwgers/Ngwg-cli), set the active theme and add its source in your site's `ngwg.yaml`. Keep your other settings. Explo uses the default `files` and `feature` plugins.
 
 ```yaml
 theme:
-  explo: {}
+  explo:
+    trusted: true
 themes:
   explo: https://github.com/0xarch/explo.git
 ```

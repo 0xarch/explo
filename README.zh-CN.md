@@ -21,12 +21,13 @@ bun run dev
 
 ## 接入已有站点
 
-使用 [Ngwg CLI](https://github.com/Ngwgers/Ngwg-cli) 0.3.x 时，在站点的 `ngwg.yaml` 中选用 Explo 并声明仓库地址，保留站点的其他设置。主题使用 Ngwg 默认提供的 `files` 和 `feature` 插件。
+使用 [Ngwg CLI](https://github.com/Ngwgers/Ngwg-cli)，在站点的 `ngwg.yaml` 中选用 Explo 并声明仓库地址，保留站点的其他设置。主题使用 Ngwg 默认提供的 `files` 和 `feature` 插件。
 
 ```yaml
 language: zh_CN
 theme:
-  explo: {}
+  explo:
+    trusted: true
 themes:
   explo: https://github.com/0xarch/explo.git
 ```
