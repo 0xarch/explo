@@ -1,6 +1,6 @@
 # Publishing with Explo
 
-[简体中文](GUIDE.zh-CN.md) · [Overview](README.md) · [Architecture](STRUCTURES.md)
+[简体中文](GUIDE.zh-CN.md) / [README](README.md) / [Architecture](STRUCTURES.md)
 
 ## Run the example site
 
@@ -13,15 +13,13 @@ bun install --frozen-lockfile
 bun run dev
 ```
 
-Open [the preview](http://127.0.0.1:4610/) and edit the Markdown in `demo/source/` or the theme files in this checkout. Press Ctrl+C to stop the server. Run `bun run build` to write the static site to `demo/public/`.
-
-The example points `themes.explo` at the repository root. Bun installs Ngwg Core and CLI from `demo/package.json` and `demo/bun.lock`. The CLI downloads the four plugins pinned in `demo/ngwg.lock` to `demo/.ngwg/plugins/`.
-
-The demo uses its pinned Core by default. To test a local Core checkout, set `NGWG_CORE` to its directory when running `bun run build` or `bun run dev`. The demo plugin lockfile still applies.
+Open [the preview](http://127.0.0.1:4610/) and edit the Markdown in `demo/source/` or the theme files in this checkout.
+Press Ctrl+C to stop the server.
+Run `bun run build` to write the static site to `demo/public/`.
 
 ## Connect an existing site
 
-Use [Ngwg CLI](https://github.com/Ngwgers/Ngwg-cli) 0.3.x with the default `files` and `feature` plugins. Merge the following settings into your site's `ngwg.yaml`. Select the theme in `theme` and declare its source in `themes`. See [theme.yaml](theme.yaml) for all defaults. The interface supports `en_US` and `zh_CN`.
+Use [Ngwg CLI](https://github.com/Ngwgers/Ngwg-cli) ≥ 0.3.0 with the default `files` and `feature` plugins. Merge the following settings into your site's `ngwg.yaml`. Select the theme in `theme` and declare its source in `themes`. See [theme.yaml](theme.yaml) for all defaults. The interface supports `en_US` and `zh_CN`.
 
 ```yaml
 language: en_US
@@ -42,10 +40,6 @@ theme:
       enabled: true
       limit: 12
 ```
-
-Explo requires `theme.explo.trusted: true`. Review the [bundled content plugin](plugins/content/index.js) before trusting the theme. Trust allows its build code to run with custom event permissions. Core loads `explo-content` from the theme before site plugins. Do not declare it under the site's `plugins`.
-
-Use Ngwg Core with helper deployment tasks and Ngwg-files with page segmentation and published URL helpers. Check the Core revision in [demo/package.json](demo/package.json) and the files revision in [demo/ngwg.lock](demo/ngwg.lock). Several builds report version `0.3.0`.
 
 Run `ngwg install` in the site directory to fetch components. Use `ngwg dev` to preview and `ngwg build` to generate the site in `public/` by default. To pin the theme and plugins, run `ngwg lock` and commit the site's `ngwg.lock`.
 
@@ -73,8 +67,6 @@ category: Getting started
 Start with installation and configuration.
 ```
 
-The Docs menu and category chips link to the overview. Without a published route, the chip is plain text. Blog categories with the same names stay separate. The content plugin moves `_posts/` chapters into the page collection before routing and feed generation. They retain their permalinks and stay out of blog counts, tags, categories, adjacent posts, RSS and Atom.
-
 The home feed combines posts and short updates. The Updates filter shows only updates. The directory containing the `layout: updates` index determines the section URL.
 
 Save each update alongside the section index. For example, use `source/updates/2026-06-16-lake.md` for this entry.
@@ -90,7 +82,7 @@ Just one sail left on the water. I drew the distant ridgeline on the back of a t
 
 Reserve `/`, `/page/` and `/archives/` for the generator. `per_page` sets the batch size for the combined feed, including sites with only updates. Pinned entries come first, followed by date order. Equal timestamps place articles before updates. Every entry remains reachable. In landscape, swipe sideways, use the arrows or turn the mouse wheel over the cards. The wheel scrolls the page again at either end of the feed. In portrait, scroll down. List view always follows the page vertically. More items load near the end without changing the homepage URL. Use the connected buttons to choose posts, updates or both and sort by date. These choices apply across the feed and fetch remaining batches as needed. Browse categories from the rail. The blog page also has category chips. Select a chip again to clear the filter. Back restores the selection, layout and scroll position. A Load more link works without JavaScript.
 
-Set `cover` in post front matter to use the same artwork on the feed card and in the article header. `image` is the fallback. Wide screens place the cover beside the date, title and description. Narrow screens stack the two panels. Posts without a cover use a compact heading.
+Set `cover` or `image` in post front matter to display the image on the feed card and in the article header.
 
 Relative paths start in the Markdown file's directory. For `source/_posts/trips/lake.md`, `cover: lake.jpg` refers to `source/_posts/trips/lake.jpg` and `cover: ../images/lake.svg` refers to `source/_posts/images/lake.svg`. Keep local files inside `source_dir`. A leading slash selects a site path such as `/images/lake.jpg`. Explo applies `baseurl` to local URLs. Absolute HTTPS URLs also work. See the [example post](demo/source/_posts/2026-06-18-expressive.md).
 
@@ -125,9 +117,22 @@ Each custom entry accepts `name`, `url` and an optional Material Symbols `icon`.
 - The archive opens the current article's year, otherwise the current year or the latest available year. Expanding a year, category or tag reveals every public article in that group. Select a category or tag name to open its collection page.
 - The feed and article fragments share a loading indicator after 200 milliseconds. Reduced motion uses text. Failed requests can be retried in place. Navigating away cancels outstanding requests.
 
-## Appearance and transitions
+## Page transitions
+
+Use `pjax` to control PJAX loading. It is enabled by default.
+
+```yaml
+pjax: true
+```
+
+External links, downloads, in-page anchors and links with `data-no-pjax` use native navigation.
+Pages with executable body scripts load in full. Set `pjax: false` when global scripts need to run on every page visit.
+
+## Appearance and navigation transitions
 
 The moon switches to dark mode and the sun switches to light mode. Matching the system restores automatic mode. A system appearance change also clears the override. Set `appearance.mode` to `system`, `light` or `dark` for the initial visit.
+
+`<color>` represents an MD3 color role, such as `primary`, `primary_container`, `secondary`, `secondary_container`, `tertiary`, `tertiary_container`, `surface` or `outline`.
 
 ### Choose a color and a scheme
 
@@ -143,7 +148,7 @@ hero:
 
 | `color` | Source |
 | --- | --- |
-| `auto` | On a post, sample `cover` or its `image` alias. Use the homepage hero when the cover is absent or unusable. Other pages use the hero |
+| `auto` | On a post, sample `cover` or `image`. Use the homepage hero when the cover is absent or unusable. Other pages use the hero |
 | `hero` | Use `hero.image` on every page, including posts with covers. An empty `hero.image` uses the bundled landscape |
 | `"#006c51"` or `"#063"` | A fixed color. Quote the value so YAML preserves `#` |
 | `iris` (default), `ocean`, `forest`, `rose`, `amber` | Presets based on `#625886`, `#005eb9`, `#006c51`, `#ab295c` and `#925000`, respectively |
@@ -165,7 +170,7 @@ The browser samples a thumbnail locally. Cross-origin images need CORS permissio
 
 The nine Material schemes use Material Color Utilities at standard contrast. Scheme names ignore case, spaces, hyphens and underscores. For example, `tonal-spot` selects `TonalSpot`.
 
-### Page settings and reader choices
+### Page settings
 
 Set either field in Markdown front matter. An omitted or invalid field inherits its site setting. This post uses its cover with `Vibrant`.
 
@@ -181,7 +186,7 @@ appearance:
 
 The appearance panel opens beside its button in landscape and at the center in portrait. Choose a swatch, the eyedropper for the hero, Auto for cover-first sampling or Custom for a specific color. Expand Color scheme to change the scheme independently. Each manual choice takes priority over the page and site settings and persists on this device. Reset colors clears both choices and restores the current page settings. Reading size and light or dark mode are separate preferences.
 
-### Homepage and navigation
+### Homepage
 
 Set `hero.title`, `hero.description` and `hero.image` to override the heading, description and artwork. Keep the subject near the center for responsive cropping. Set `github`, `announcement` and `footer` for repository, notice and footer text. Set `docs.edit` to the source directory's editor URL ending in a slash.
 
@@ -194,21 +199,35 @@ hero:
     icon: calendar-month-outline
     text: Browse the archive
     url: /archives/
-    color: secondary-container
+    color: <color>
 ```
 
 - `enabled: false` hides this button and leaves the article and update counts in place.
 - `url` accepts a site path, an HTTP or HTTPS URL, or a fragment such as `"#feed"`. A blank URL selects the first public chapter. With neither a URL nor a chapter, the button is hidden.
 - Empty `text` uses the translated “Get started” label. `icon` defaults to `auto-stories-outline`. Set it to `""` to omit the Material Symbol.
-- `color` defaults to `outline`. Choose `surface`, `primary`, `secondary`, `tertiary`, `primary-container`, `secondary-container` or `tertiary-container` for a filled background. Each uses a matching text color from the active palette in light and dark modes.
 
-`pjax` defaults to `true`. Internal HTML navigation replaces the main region while retaining navigation and appearance. Supported browsers use View Transitions, with a CSS entrance animation elsewhere. Reduced motion disables both. External links, downloads, in-page anchors and links with `data-no-pjax` use native navigation. Pages with executable article scripts load in full. Set `pjax: false` for integrations that need a fresh document on every visit.
+### Post highlighting
+
+Set `tint: <color>` in front matter to highlight a post on the homepage with the corresponding color.
+
+Global settings:
+
+```yaml
+highlight:
+  type: all # type: post | type : update
+  tint:
+    - <color>
+    - ...
+```
+
+- `highlight.type` selects the types of cards to highlight.
+- `highlight.tint` assigns colors in array order to cards filtered by `highlight.type`.
 
 ## Search and publishing
 
 Ctrl+K or Cmd+K opens search. The content plugin supplies `assets/explo-catalog.json` with public titles, content types, tags, categories, descriptions and up to about 1800 characters of text per entry. Set `theme.explo.search.enabled: false` to omit the dialog and catalog.
 
-Explo declares two optional plugins. To enable either, add its entry under `plugins` in the site's `ngwg.yaml` and run `ngwg install` followed by `ngwg build`.
+Explo recommends two optional plugins. To enable either, add its entry under `plugins` in the site's `ngwg.yaml` and run `ngwg install` followed by `ngwg build`.
 
 ```yaml
 plugins:
@@ -217,12 +236,17 @@ plugins:
 ```
 
 - `seo` supplies page metadata, feeds and the sitemap according to its options.
-- `search` adds body text for matching public URLs, including chapters and updates. Set `plugins.search.option.contentLength` to control the indexed text length. Explo reads `plugins.search.option.indexPath` from the plugin. Use `theme.explo.search.index` to override the path. The catalog also works when the index is unavailable.
-
-`plugins.search.option.index_hidden: true` publishes hidden posts and pages in the downloadable JSON index. The Explo dialog only shows entries from the public catalog. `plugins.seo.option.index_hidden: true` includes hidden URLs in the sitemap. Both options default to `false`. Hidden URLs are publicly accessible.
+- `search` adds body text for matching public URLs, covering posts, chapters and updates.
 
 Set `license.name` and `license.url` for posts. Override `license` with a string or object in front matter. To enable Giscus, configure Discussions and Giscus on the repository and fill the public `repo`, `repoId`, `category` and `categoryId` fields under `comments`. Readers initiate the external connection when they load comments. Set `comments: false` to opt out on a page.
 
-Before publishing, update the title, description, language, GitHub link and `url` in `demo/ngwg.yaml`. Set `url` to the public origin and `baseurl` to the deployment path, such as `/` or `/guide/`. Explo prefixes site paths beginning with `/` in Markdown. Run `bun run build` and upload all of `demo/public/` to that path. Serve directory indexes and use `404.html` for errors. Open the site over HTTP or HTTPS.
+Before publishing, update the title, description, language, GitHub link and `url` in `demo/ngwg.yaml`.
+Set `url` to the public origin and `baseurl` to the deployment path, such as `/` or `/guide/`.
+Explo prefixes site paths beginning with `/` in Markdown. Run `bun run build` and upload all of `demo/public/`, preserving the directory structure and enabling directory indexes.
+Use `404.html` for errors and open the site over HTTP or HTTPS.
+
+## License
+
+This theme is licensed under the [Anthropic Open Source License](./LICENSE).
 
 Explo includes original SVG artwork. Notices for Google Sans Flex, Material Symbols, Lit and @m3e/web ship under `assets/licenses/`.

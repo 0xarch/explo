@@ -1,6 +1,6 @@
 # Explo architecture
 
-[简体中文](STRUCTURES.zh-CN.md) · [Setup](GUIDE.md)
+[简体中文](STRUCTURES.zh-CN.md) / [Setup](GUIDE.md)
 
 Explo renders a static Ngwg 0.3 site. Each route has an HTML file. The demo in `demo/` supplies its own configuration and Markdown.
 

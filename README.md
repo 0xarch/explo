@@ -1,6 +1,6 @@
 # Explo
 
-[简体中文](README.zh-CN.md) · [Configuration guide](GUIDE.md) · [Architecture](STRUCTURES.md)
+[简体中文](README.zh-CN.md) / [Configuration guide](GUIDE.md) / [Architecture](STRUCTURES.md)
 
 Explo is a Material Design 3 Expressive theme for [Ngwg](https://github.com/Ngwgers). Publish a manual, a blog or both as a static site. The interface is available in English and Simplified Chinese.
 
@@ -24,6 +24,7 @@ Open [localhost on port 4610](http://127.0.0.1:4610/) and edit a file in [demo/s
 With [Ngwg CLI](https://github.com/Ngwgers/Ngwg-cli), set the active theme and add its source in your site's `ngwg.yaml`. Keep your other settings. Explo uses the default `files` and `feature` plugins.
 
 ```yaml
+language: en_US
 theme:
   explo:
     trusted: true
